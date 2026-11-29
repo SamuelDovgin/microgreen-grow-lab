@@ -1,39 +1,47 @@
 # MaxiGro for coco-coir microgreens: grams, dilution and practice
 
-Researched November 8, 2026. [Open the mixing visualizer](site/dist/nutrients.html) · [Source notebook](source_docs/nutrients/research_resource_log_2026-11-08.txt).
+Researched November 8, 2026. Updated November 29, 2026 with the November 24 concentration review. [Open the mixing visualizer](site/dist/nutrients.html) · [Source notebook](source_docs/nutrients/research_resource_log_2026-11-08.txt).
 
 ## Start with a measured comparison
 
-Your selected product is **General Hydroponics MaxiGro 10-5-14 dry fertilizer, 2.2 lb**. The updated default is **1.60 g MaxiGro plus 2,000 g fresh water** (about 2 L): **0.80 g/L**, approximately **80 mg/L added nitrogen and 112 mg/L potash (K₂O)**. This is an **OceanSolution-inspired trial**, chosen to approximate the nitrogen and potash in On The Grow’s OceanSolution recipe **if the liquid density is 1.00 g/mL**. That density is an illustrative assumption, not a verified product specification. It is not a full chemical substitute or a demonstrated crop optimum. [N01,N04,N10,N11; derived model]
+The default trial for **unfertilized coco coir under lights** is **3.00 g General Hydroponics MaxiGro 10-5-14 per 2,000 g fresh water** (about 2 L). At **1.50 g/L**, the label analysis gives approximately **150 mg/L added nitrogen** and **210 mg/L potash (K₂O)**. The previous default of **0.80 g/L** remains available as the OceanSolution-inspired comparison. Select **2.00 g/L** for the higher experimental trial. [N01,N12]
 
-The earlier **0.50 g/L** default remains available as the **conservative comparison** (50 mg/L N). Both 0.50 and 0.80 g/L sit within Penn State's general 50–100 mg/L N guidance; the guidance does not validate this specific brand comparison. Read the bag's directions before use. [N01–N03]
+The **0.50 g/L** conservative comparison and **0.80 g/L** option are within Penn State’s general 50–100 mg/L N guidance. The 1.50 and 2.00 g/L trials are above that range. Follow the directions on your bag. [N01,N02]
 
 Use plain water through germination. For unfertilized coco coir, trial feed when seedlings go under lights and bottom-watering begins. Keep a plain-water comparison; extra nutrients are not automatically useful in a fertilized potting mix. [N02,N04]
 
-**Finding:** extension guidance supports a modest nutrient trial; brand-specific superiority and your best concentration remain unmeasured. Test the same crop, seed lot and coir at water-only, 0.50 and 0.80 g/L over repeated trays before increasing strength. Record actual applied water, saleable harvest, color, tip condition and loss. [N02,N03; project trial design]
+### November 24 concentration review
+
+The review proposed **1.40–1.80 g/L** as a range to investigate, with **1.50 g/L** as the default trial and **2.00 g/L** as a higher experimental comparison. These are trial settings from the review. MaxiGro yield at these rates in this bottom-watered coco-coir setup remains unmeasured. [N12]
+
+A greenhouse study of five brassica cultivars found similar shoot weights at 140, 210 and 280 mg/L N. It used a 20-20-20 fertilizer in peat-based media with top-applied solution. The result gives context for testing around 150 mg/L N and offers no estimate of the best rate for MaxiGro in coir. [N13]
+
+Compare repeated trays using the same crop, seed lot, coir and watering routine. Use the water-only control and the 0.80 g/L comparison alongside the default trial. Record actual irrigation, final pH and EC, saleable harvest, color, tip condition and losses. [N02,N03; project trial design]
 
 ## Simple weighing cards
 
 Tare a clean container, weigh the **water first**, then add the separately weighed powder. These are grams of water **before** fertilizer; do not subtract fertilizer from the water weight.
 
-| Water to weigh | Ocean-inspired default: 0.80 g/L | Conservative: 0.50 g/L | Stronger comparison: 0.90 g/L |
+| Water to weigh | Default trial (1.50 g/L) | OceanSolution comparison (0.80 g/L) | Higher experimental (2.00 g/L) |
 |---:|---:|---:|---:|
-| 500 g | 0.40 g | 0.25 g | 0.45 g |
-| 1,000 g | 0.80 g | 0.50 g | 0.90 g |
-| 2,000 g | **1.60 g** | 1.00 g | 1.80 g |
-| 4,000 g | 3.20 g | 2.00 g | 3.60 g |
-| 10,000 g | 8.00 g | 5.00 g | 9.00 g |
+| 500 g | 0.75 g | 0.40 g | 1.00 g |
+| 1,000 g | 1.50 g | 0.80 g | 2.00 g |
+| 2,000 g | **3.00 g** | 1.60 g | 4.00 g |
+| 4,000 g | 6.00 g | 3.20 g | 8.00 g |
+| 10,000 g | 15.00 g | 8.00 g | 20.00 g |
 
-At the new default, **1 g MaxiGro goes into 1,250 g water**. Use a scale with 0.01 g readability for small batches. With a whole-gram kitchen scale, 1.60 g would round to 2 g, a 25% change: use a fine scale or a larger batch such as **5,000 g water + 4 g MaxiGro**. Readability is not accuracy. The calculator flags rounding error above 10%; this is project weighing advice, not a plant-tolerance boundary.
+At the new default, **1 g MaxiGro goes into about 667 g water**. Use a scale with 0.01 g readability for small batches. A whole-gram scale can display the 3 g dose for the 2,000 g batch without recipe rounding. The previous 1.60 g dose rounds to 2 g on that scale, a 25% difference. The calculator flags scale rounding above 10%. Actual scale accuracy depends on the instrument.
 
 ### Which rate has which evidence?
 
 - **0 g/L:** water-only control, and default for germination or nutrient-bearing mix.
 - **0.50 g/L:** 50 mg/L added N; conservative project adaptation of extension guidance.
-- **0.80 g/L:** 80 mg/L N; new OceanSolution-inspired default, assuming 1.00 g/mL liquid density for a partial N/K₂O comparison.
+- **0.80 g/L:** 80 mg/L N; former default and OceanSolution-inspired comparison using an assumed 1.00 g/mL liquid density.
 - **0.90 g/L:** 90 mg/L N; stronger comparison, not a verified density correction.
 - **1.00 g/L:** 100 mg/L added N; upper end of that general guidance, offered as a comparison.
 - **1.25 g/L:** 125 mg/L added N; derived from the older manufacturer label's metric low end, 5 g per 4 L. Not the opening recommendation. [N01,N02,N05]
+- **1.50 g/L:** 150 mg/L added N. Default Grow Lab trial for unfertilized coir under lights. [N12]
+- **2.00 g/L:** 200 mg/L added N. Higher experimental comparison. [N12]
 
 On The Grow reports using one teaspoon of MaxiGro per US gallon. A teaspoon of powder is not an exact mass. Also, **4 L and one US gallon (3.785411784 L) differ**: 5 g/4 L is 1.25 g/L; 5 g/US gal is about 1.321 g/L. The calculator never treats them as equal. The old label PDF is search-index accessible but its live URL now returns 404; the reference remains explicitly historical. [N04,N05]
 
@@ -47,7 +55,7 @@ On The Grow's preference is grower experience with affiliate links, not a contro
 
 **Finding:** product identity and units explain the ratio. They support a conditional N/K₂O approximation, not equal EC, sodium, crop uptake, yield or nutrition between the products. N-P-K is a product analysis; 10-5-14 and 2-0-3 are not mixing ratios. [N01,N06]
 
-## Formula for the OceanSolution-inspired default
+## Formula for the OceanSolution-inspired comparison
 
 On The Grow’s 0.5 US fl oz/US gal converts to **3.90625 mL/L**. Using OceanSolution’s 2% N and 3% K₂O analysis as mass fractions, with **assumed liquid density ρ = 1.00 g/mL**, the estimated additions are:
 
@@ -82,9 +90,9 @@ These are calculated fertilizer contributions, not laboratory results. K₂O is 
 | 1.10 g/mL | 0.859 g/L | 0.921 g/L | 0.89 g/L |
 | 1.15 g/mL | 0.898 g/L | 0.963 g/L | 0.93 g/L |
 
-This is a **sensitivity table**, not measured density or a statistical confidence interval. The opening recipe stays at 0.80 g/L; the 0.90 g/L preset is a comparison trial, not an automatic correction. A trustworthy product density specification or repeated net-mass measurements of a known liquid volume would refine the arithmetic. New measurements would still not validate a crop outcome. [Derived model; N11 is user-supplied analysis, not independent evidence]
+This sensitivity table varies assumed density. The OceanSolution-inspired preset stays at 0.80 g/L and the 0.90 g/L preset is separately selectable. A measured density would refine the nutrient comparison. Crop response requires tray measurements. [Derived model; N11]
 
-The verified Canadian OceanSolution label lists a 0.5–0.75 oz/gal hydroponic application. Its EC/“ppm” advice belongs to that product and water/system context; **do not raise MaxiGro to imitate OceanSolution’s EC**. The historical GH general label rate and OTG’s separate MaxiGro teaspoon recipe are not the basis for the 0.80 g/L partial match. The supplied note’s reference to a 2.7 g/gal GH feed chart was not independently reverified in this follow-up and is not used to justify this default. [N04,N05,N10]
+The verified Canadian OceanSolution label lists a 0.5–0.75 oz/gal hydroponic application. Its EC/“ppm” advice belongs to that product and water/system context; **do not raise MaxiGro to imitate OceanSolution’s EC**. The 0.80 g/L partial match comes from the N and K₂O arithmetic above. [N04,N05,N10]
 
 ## Mixing and best practice
 
@@ -101,7 +109,7 @@ The verified Canadian OceanSolution label lists a 0.5–0.75 oz/gal hydroponic a
 
 - Controlled input: water mass, 250–100,000 g. A slider covers 250–10,000 g; the number field supports larger batches. Increasing water scales powder while holding the selected rate constant.
 - Goal/mode: unfertilized coir under lights, germination, or fertilized mix. The latter two select water-only; they cannot accidentally output a fertilizer dose.
-- Locked source-derived rates: 0, 0.50, 0.80, 0.90, 1.00, 1.25 g/L, each carrying its evidence label. Higher rate at fixed water raises product and calculated added N; actual crop response is unknown.
+- Fixed selectable rates are 0, 0.50, 0.80, 0.90, 1.00, 1.25, 1.50 and 2.00 g/L. Each carries its evidence label. At fixed water mass, a higher rate raises the powder dose and calculated added nitrogen.
 - Confidence input: scale readability, 0.01, 0.1 or 1 g. Only rounded mass and weighing advice change.
 - Measured outputs: optional final pH (0–14) and final EC (0–20 mS/cm). The EC maximum is an input sanity limit, not a crop threshold. Blanks never become zero. A pH warning takes precedence over a missing EC reading. EC is recorded without an invented target.
 - Stop signal: persistent solids or suspected crop injury. Suppresses the recipe and advises checking the cause. Invalid input also suppresses all recipe quantities.
@@ -126,7 +134,7 @@ The callable `NutrientModel.selfTest()` and Node checks cover scaling, unit conv
 
 ## Sources and local access
 
-- **N01:** [General Hydroponics, MaxiGro product and usage guidance](https://generalhydroponics.com/products/gh-maxigro). Current formula and preparation; manufacturer source.
+- **N01:** [General Hydroponics, MaxiGro product and usage guidance](https://generalhydroponics.com/collections/base-nutrients/products/gh-maxigro). Current formula and preparation; manufacturer source.
 - **N02:** [Penn State, Growing Microgreens](https://extension.psu.edu/growing-microgreens). General fertility guidance, not a MaxiGro trial; search-index text available, direct access 403.
 - **N03:** [Virginia Tech, SPES-756](https://www.pubs.ext.vt.edu/SPES/spes-756.html) · [offline extension PDF](site/dist/sources/virginia-tech-microgreen-production-SPES-756.pdf). Crop/system context and formulation limits.
 - **N04:** [On The Grow, firsthand nutrient comparisons and method](https://onthegrow.net/blogs/microgreens/best-nutrients-fertilizers-for-growing-microgreens). Grower/affiliate experience; not an independent randomized brand trial.
@@ -134,6 +142,8 @@ The callable `NutrientModel.selfTest()` and Node checks cover scaling, unit conv
 - **N06:** [OceanSolution 2-0-3 manufacturer page](https://oceansolution.com/product/oceansolution-203/). Product identity and general-use direction; no density established.
 - **N10:** [OceanGrown Canada, OceanSolution 2-0-3 guaranteed analysis](https://oceangrowncanada.com/assets/files/OceanSolution%202-0-3.pdf) · [offline label](site/dist/sources/OceanSolution-2-0-3-label.pdf). Product label, no density specified.
 - **N11:** User-supplied OceanSolution matching analysis and bucket-storage discussion, preserved privately. Arithmetic was independently recalculated; unsupported storage-day/temperature claims are not adopted as validated shelf life.
+- **N12:** User-supplied screenshots summarizing the November 24, 2026 MaxiGro concentration discussion. Source for the trial settings and proposed range.
+- **N13:** [Brassica microgreen fertigation study](https://www.mdpi.com/2311-7524/9/11/1217). Greenhouse peat-based study with Peters 20-20-20.
 - **N07:** User-supplied Amazon listing, privately preserved with account/address text excluded from the public build. Identifies selected product; marketplace reviews and price are not agronomic evidence.
 
 The [source notebook](source_docs/nutrients/research_resource_log_2026-11-08.txt) records access failures, source classes and preservation. [Coir guide](site/dist/coir-guide.html) covers preparation; [grow log](site/dist/grow-log.html) records actual tray response. The wider archive's nutrient strategy retains the cross-crop evidence synthesis.

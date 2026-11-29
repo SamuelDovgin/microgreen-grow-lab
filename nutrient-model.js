@@ -1,7 +1,7 @@
 /* Bounded MaxiGro batch arithmetic; evidence and assumptions: nutrient-guide.html. */
 (function(root){'use strict';
-const RATES={water:0,starter:0.5,ocean:0.8,density:0.9,comparison:1,reference:1.25};
-const DEFAULT_RATE='ocean',OCEAN_ML_PER_L=0.5*29.5735295625/3.785411784;
+const RATES={water:0,starter:0.5,ocean:0.8,density:0.9,comparison:1,reference:1.25,trial:1.5,experimental:2};
+const DEFAULT_RATE='trial',OCEAN_ML_PER_L=0.5*29.5735295625/3.785411784;
 // Scenario only: the product density is unknown. N and K2O are mass-percent analyses.
 function oceanComparison(rate,density=1){
  if(!Number.isFinite(rate)||rate<0||!Number.isFinite(density)||density<=0)throw new RangeError('Use finite nonnegative rate and positive density.');
@@ -27,6 +27,6 @@ function plan(i){
  else {state='recorded';message='Both readings recorded; pH is inside the selected '+phLow+'–'+phHigh+' guidance. EC has no universal pass/fail target here. Compare repeated trays.';}
  return {valid:true,water,litres,rate,powder,rounded,error,mixture:water+powder,nitrogen:rate*100,potash:rate*140,ph,ec,phLow,phHigh,phBasis,state,message,comparison:rate?oceanComparison(rate):null,oceanMl:rate?litres*OCEAN_ML_PER_L:null};
 }
-function selfTest(){const base={water:2000,mode:'coir',rate:DEFAULT_RATE,step:0.01,ph:'',ec:'',stop:false};const check=(x,m)=>{if(!x)throw Error(m);};const p=plan(base);check(p.powder===1.6&&p.nitrogen===80&&p.potash===112&&p.mixture===2001.6,'ocean-inspired default');check(plan({...base,water:4000}).powder===3.2,'scaling');check(plan({...base,water:1000}).oceanMl===3.90625,'fluid units');check(plan({...base,water:''}).valid===false,'blank');check(plan({...base,ph:5}).state==='ph','pH warning precedence');check(plan({...base,mode:'germination'}).powder===0,'germination gate');check(plan({...base,stop:true}).valid===false,'stop gate');return {passed:7};}
+function selfTest(){const base={water:2000,mode:'coir',rate:DEFAULT_RATE,step:0.01,ph:'',ec:'',stop:false};const check=(x,m)=>{if(!x)throw Error(m);};const p=plan(base);check(p.powder===3&&p.nitrogen===150&&p.potash===210&&p.mixture===2003,'default coir trial');check(plan({...base,water:4000}).powder===6,'scaling');check(plan({...base,water:1000}).oceanMl===3.90625,'fluid units');check(plan({...base,water:''}).valid===false,'blank');check(plan({...base,ph:5}).state==='ph','pH warning precedence');check(plan({...base,mode:'germination'}).powder===0,'germination gate');check(plan({...base,stop:true}).valid===false,'stop gate');return {passed:7};}
 const api={RATES,DEFAULT_RATE,OCEAN_ML_PER_L,oceanComparison,plan,selfTest};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.NutrientModel=api;
 })(typeof window!=='undefined'?window:globalThis);
