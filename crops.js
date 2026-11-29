@@ -3,14 +3,18 @@
 const D=window.CropData,M=window.CropModel,$=id=>document.getElementById(id);
 const versionSwitch=$('protocol-version');
 const newProtocol=()=>!versionSwitch||versionSwitch.checked;
-const moistureRecipe=(c)=>{
- if(!newProtocol()||!['sunflower','pea-basic'].includes(c.id))return null;
- return {...c.alternatives[0],id:'moisture-trial',label:'November 14 · shallow coir trial',moistureTrial:true,
+const moistureRecipes=(c)=>{
+ if(!newProtocol()||!['sunflower','pea-basic'].includes(c.id))return [];
+ const trial={...c.alternatives[0],id:'moisture-trial',label:'November 14 · shallow coir trial',moistureTrial:true,
   soak:c.id==='sunflower'?[0,0]:[6,8],
   soakBasis:c.id==='sunflower'?'Rinse, drain and sow the same day.':'Potable-water hydration only. Drain and rinse before sowing; any seed treatment follows its own label.',
   note:c.alternatives[0].note+' This trial changes seed preparation and initial coir hydration.'};
+ if(c.id!=='sunflower')return [trial];
+ return [{...trial,id:'sunflower-short-soak',label:'November 29 · shallow coir, 4 h soak',soak:[4,4],
+  soakBasis:'Short hydration trial. Soak in cool potable water for 4 hours, then rinse, drain well and sow.'},
+  {...trial,label:'November 14 · shallow coir, rinse and sow'}];
 };
-const starterRecipe=c=>moistureRecipe(c)||c.alternatives[0];
+const starterRecipe=c=>moistureRecipes(c)[0]||c.alternatives[0];
 const publishedRates=cropId=>(D.seedRateHistory?.entries||[]).filter(entry=>entry.cropId===cropId);
 function historicalRecipe(){
  if(!historicalRate)return null;
@@ -21,7 +25,7 @@ function historicalRecipe(){
   confidence:'Previous seed rate · current preparation settings',
   note:fmt(historicalRate.toGrams,2)+' g per nominal 1020. '+historicalRate.reason};
 }
-const availableRecipes=()=>[moistureRecipe(crop),...crop.alternatives,historicalRecipe(),extraRecipe].filter(Boolean);
+const availableRecipes=()=>[...moistureRecipes(crop),...crop.alternatives,historicalRecipe(),extraRecipe].filter(Boolean);
 const R=window.SeedRates,rateStore=R?.createStore({getItem:k=>window.localStorage.getItem(k),setItem:(k,v)=>window.localStorage.setItem(k,v)},D.crops.map(c=>c.id));
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=(n,d=1)=>Number.isFinite(n)?n.toLocaleString('en-US',{maximumFractionDigits:d,minimumFractionDigits:0}):'—';
@@ -348,7 +352,7 @@ const now=new Date(),today=[now.getFullYear(),String(now.getMonth()+1).padStart(
 if(versionSwitch){
  versionSwitch.checked=true;
  versionSwitch.addEventListener('change',()=>{
-  const replace=recipe.id==='moisture-trial'||recipe.id===crop.alternatives[0].id&&moistureRecipe(crop);
+  const replace=['moisture-trial','sunflower-short-soak'].includes(recipe.id)||recipe.id===crop.alternatives[0].id&&moistureRecipes(crop).length>0;
   const wasHistorical=recipe.id==='historical-rate',changedPrep=wasHistorical&&recipe.moistureTrial!==starterRecipe(crop).moistureTrial;
   fillRecipes(replace?undefined:recipe.id);
   if(replace||changedPrep)applyRecipe();else render();
