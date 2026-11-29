@@ -4,11 +4,15 @@ Researched November 8, 2026. Updated November 29, 2026 with the November 24 conc
 
 ## Start with a measured comparison
 
-The default trial for **unfertilized coco coir under lights** is **3.00 g General Hydroponics MaxiGro 10-5-14 per 2,000 g fresh water** (about 2 L). At **1.50 g/L**, the label analysis gives approximately **150 mg/L added nitrogen** and **210 mg/L potash (K₂O)**. The previous default of **0.80 g/L** remains available as the OceanSolution-inspired comparison. Select **2.00 g/L** for the higher experimental trial. [N01,N12]
+The default trial for **unfertilized coco coir under lights** is **10.50 g General Hydroponics MaxiGro 10-5-14 per 7,000 g fresh water** (about 7 L). At **1.50 g/L**, the label analysis gives approximately **150 mg/L added nitrogen** and **210 mg/L potash (K₂O)**. The previous default of **0.80 g/L** remains available as the OceanSolution-inspired comparison. Select **2.00 g/L** for the higher experimental trial. [N01,N12]
 
 The **0.50 g/L** conservative comparison and **0.80 g/L** option are within Penn State’s general 50–100 mg/L N guidance. The 1.50 and 2.00 g/L trials are above that range. Follow the directions on your bag. [N01,N02]
 
 Use plain water through germination. For unfertilized coco coir, trial feed when seedlings go under lights and bottom-watering begins. Keep a plain-water comparison; extra nutrients are not automatically useful in a fertilized potting mix. [N02,N04]
+
+### November 29 bucket-batch default
+
+The user selected **7,000 g starting water** for their **2-gallon bucket**. Opening the calculator and resetting it now use that batch size. The previous default was 2,000 g water + 3.00 g MaxiGro; it remains reproducible with the 2,000 g quick preset. Concentration stays at **1.50 g/L**, so the new batch requires **10.50 g MaxiGro**. This is a user-selected batch size, not a new nutrient-strength recommendation. Existing grow records are unchanged.
 
 ### November 24 concentration review
 
@@ -26,11 +30,12 @@ Tare a clean container, weigh the **water first**, then add the separately weigh
 |---:|---:|---:|---:|
 | 500 g | 0.75 g | 0.40 g | 1.00 g |
 | 1,000 g | 1.50 g | 0.80 g | 2.00 g |
-| 2,000 g | **3.00 g** | 1.60 g | 4.00 g |
+| 2,000 g | 3.00 g | 1.60 g | 4.00 g |
 | 4,000 g | 6.00 g | 3.20 g | 8.00 g |
+| **7,000 g — default bucket batch** | **10.50 g** | 5.60 g | 14.00 g |
 | 10,000 g | 15.00 g | 8.00 g | 20.00 g |
 
-At the new default, **1 g MaxiGro goes into about 667 g water**. Use a scale with 0.01 g readability for small batches. A whole-gram scale can display the 3 g dose for the 2,000 g batch without recipe rounding. The previous 1.60 g dose rounds to 2 g on that scale, a 25% difference. The calculator flags scale rounding above 10%. Actual scale accuracy depends on the instrument.
+At the new default, **1 g MaxiGro goes into about 667 g water**. Use a scale with 0.01 g readability for small batches. Use at least 0.1 g readability for the default 10.50 g dose. The retained 2,000 g comparison batch uses 3 g, which a whole-gram scale can display without recipe rounding. The previous 1.60 g dose rounds to 2 g on that scale, a 25% difference. The calculator flags scale rounding above 10%. Actual scale accuracy depends on the instrument.
 
 ### Which rate has which evidence?
 

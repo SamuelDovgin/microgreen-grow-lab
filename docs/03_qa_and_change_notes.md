@@ -170,3 +170,7 @@ For established plants under lights, check the coir about 5–10 mm below the su
 A saved mung bean tray exposed a restriction in Grow Planner. Only crops whose saved method included a separate blackout step could enter the blackout lane. Every germinating tray now offers both **Begin blackout** and **Move to lights**. A crop’s own guidance still determines which action is emphasized, so mung bean continues to suggest direct light. This applies to existing trays and backups without rewriting their crop methods or recorded events.
 
 When a crop has no separate blackout schedule, Grow Planner offers an inspection checklist and leaves the duration to the grower. After the actual move to lights, the harvest check uses the crop’s usual time under lights as an approximate fallback. Crop-specific blackout and harvest schedules still apply where available. Scale setup now lets every crop account for the cover used during blackout.
+
+## November 29, 2026 — 7,000 g nutrient-water default
+
+Changed the opening and reset batch from 2,000 g to 7,000 g starting water at the user's request for their 2-gallon bucket. The current 1.50 g/L coir trial stays selected, giving 10.50 g MaxiGro. Updated the hub card, non-JavaScript weighing card, slider, OceanSolution volume comparison and research guide. The existing 2,000 g quick preset retains the former batch; no saved tray or history schema changes. Regression checks cover opening/reset/slider/export consistency and preserve the earlier batch comparisons.
