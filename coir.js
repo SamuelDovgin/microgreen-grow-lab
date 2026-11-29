@@ -19,6 +19,8 @@ function renderQuickBatch(count){
  $('trial-water-label').textContent=fresh?'Starting water at 3.33 mL/g':'Starting water at 4 mL/g';
  $('trial-volume-label').textContent=fresh?'Estimated expanded coir':'Modeled tray capacity';
  $('trial-volume').textContent=`≈ ${fmt(quickTrial.liters*count,1)} L / ${quickTrial.cups*count} US cups`;
+ // Starting water weighs about 1 g/mL. This estimate assumes it all stays in the coir.
+ $('trial-finished-weight').textContent='≈ '+mass(quickTrial.weighG+quickTrial.waterMl);
  for(let n=1;n<=4;n++)$('trial-batch-'+n).setAttribute('aria-pressed',String(n===count));
 }
 for(let n=1;n<=4;n++)$('trial-batch-'+n).addEventListener('click',()=>renderQuickBatch(n));

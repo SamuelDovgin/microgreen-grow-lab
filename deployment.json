@@ -6,9 +6,9 @@
     "coir-guide.html": "09758b1f985cde30e460d42b23c2664064bc60305af6b6d8064856fb84454af1",
     "coir-model.js": "37962eba344a920b0d8dad992e30c8ecea2c2a5032b909aeafbce53ed572a292",
     "coir-source-log.html": "8893b431dda55ff80da0b5facd80b57498256dadf5d2477536502da94a66f08a",
-    "coir.css": "8947ba39a6061c6ee32421a7898c1bfe83a59ec1dbedbd1d347aeffe9e34442c",
-    "coir.html": "eb6d61586ed886d72d1ce751bc1e65302fd0d35b6ce31d5c8764ee418f8bb3b0",
-    "coir.js": "8c80501e2e2d74ecf11d84156689463a97726b195225a1d802be56d0e933e438",
+    "coir.css": "0a6ab4b487c9f17a263b074d5e79e6a3e958887cf954e66889a0604b1b082a15",
+    "coir.html": "911a6bd34048459094c8abaf1c948870b60e5313fb07b5c34fd592b6e343966c",
+    "coir.js": "e42bfe2ceab7918cc2c6b406d9eba7c00d629cf20d8635b7fc2db1ccc24604db",
     "creator-notes.html": "73f1396279ecc3c4b52d1c7656c87792f8545cb645eace7fed7cb2ae5a30ef2d",
     "crop-calendar-sources.html": "3bc6f4e9bf8029f8a997b33c2992b9254de0df54af8b419da06310b105d209d1",
     "crop-catalog.html": "679147b85cb5f37de34941259239900b32bed849bfe17700ad9103a731dd3f03",
@@ -158,5 +158,5 @@
     "tray-weight.js": "8a399b2f24424e1b6d559bbe0c810bee2433b6b24c80972f35979da2f9c969ab"
   },
   "publisher": "grow-lab",
-  "source_commit": "f8a4765c20c6249b93c88c26aacc4840a3554e6f"
+  "source_commit": "f704d2bfc11ee757c4f9acaeaeb229f8c9ac0a4d"
 }
