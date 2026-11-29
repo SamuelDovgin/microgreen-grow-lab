@@ -392,20 +392,20 @@ The original 300-ppm scenario gives approximately **83.33 mL stock + 416.67 mL w
 
 ## 14. Peroxide spray dilution and chlorate
 
-[Open the spray dilution calculator](site/dist/seed-sanitation.html#hocl-dilution). It opens on **H₂O₂**, with **12% w/w stock**, a **900 mg/L grower-reference target** and **500 g starting water**. Use the HOCl button for [free-chlorine dilution](#12-hocl-dilution-card). The separate custom seed-bath form also starts on peroxide.
+[Open the spray dilution calculator](site/dist/seed-sanitation.html#hocl-dilution). It opens on **H₂O₂**, with **12% w/w stock**, a **900 mg/L grower-reference target** and **800 g starting water**. On November 29, 2026, the peroxide spray default changed from 500 g to 800 g to match the requested starting batch. Use the HOCl button for [free-chlorine dilution](#12-hocl-dilution-card). The separate custom seed-bath form also starts on peroxide.
 
 ### Peroxide amounts and the sunflower study
 
-On The Grow describes mixing 15 mL of 3% peroxide into 500 mL of water for a light germination mist. That is approximately 870 mg/L after mixing. The calculator rounds this grower reference to 900 mg/L. Sunflower crop tolerance, disease prevention and pathogen reduction at that concentration remain unverified. [On The Grow germination spray example](https://onthegrow.net/blogs/microgreens/microgreens-mold-prevention-identification-complete-guide)
+On The Grow describes adding 2 US tablespoons of 3% peroxide to 1 L of water for an optional light mist on black-oil sunflower at sowing, before covering the tray. That is approximately 870 mg/L after mixing. The calculator rounds this grower reference to 900 mg/L. Sunflower crop tolerance, disease prevention and pathogen reduction at that concentration remain unverified. [On The Grow sunflower guide](https://onthegrow.net/blogs/microgreens/how-to-grow-sunflower-microgreens)
 
-For a weight-percent label, 12% stock contains 120 mg H₂O₂ per gram. For a dilute spray, the calculator approximates the finished density as 1 g/mL. It offers two ways to mix the 900 mg/L example using 500 g of starting water.
+For a weight-percent label, 12% stock contains 120 mg H₂O₂ per gram. For a dilute spray, the calculator approximates the finished density as 1 g/mL. It offers two ways to mix the 900 mg/L example using 800 g of starting water.
 
-- **Direct example.** Weigh **500 g water** and add **3.778 g of 12% stock**. This makes about 504 mL. Follow the concentrate's label and keep it separate from HOCl and bleach.
-- **Two-step example.** Start with **46 g water** and add **4.182 g of 12% stock** to make a 1% working solution. Weigh **500 g fresh water** and add **49.451 g of the working solution**.
+- **Direct example.** Weigh **800 g water** and add **6.045 g of 12% stock**. This makes about 806 mL. Follow the concentrate's label and keep it separate from HOCl and bleach.
+- **Two-step example.** Start with **73 g water** and add **6.636 g of 12% stock** to make a 1% working solution. Weigh **800 g fresh water** and add **79.121 g of the working solution**.
 
 The recorded 0.166 mL per spray gives **16.6 mL across 100 sprays**, or **14.94 mg H₂O₂ in the spray** at 900 mg/L. The fraction that reaches or remains on the seedlings is unknown.
 
-Eicher-Sodo et al. tested 0–200 mg/L in daily greenhouse sprays. Black-oil sunflower showed no increase in measured leaf damage through 200 mg/L. Radish, arugula and the lettuce cultivars showed leaf injury at some tested levels. The study measured growth and leaf damage. Mold prevention, antimicrobial effect size and pathogen reduction for the proposed covered germination spray remain unknown. [2019 HortTechnology study, S05](https://doi.org/10.21273/HORTTECH04255-18)
+Eicher-Sodo et al. tested 0–200 mg/L in daily greenhouse sprays. Black-oil sunflower showed no increase in measured leaf damage through 200 mg/L. Radish, arugula and the lettuce cultivars showed leaf injury at some tested levels. The study measured growth and leaf damage. The calculator’s 50, 100 and 200 ppm presets are within the study’s concentration range. A daily mold-prevention concentration for sunflower or other seeds remains unestablished. [2019 HortTechnology study, S05](https://doi.org/10.21273/HORTTECH04255-18)
 
 ### Chlorate and the five days after spraying
 
