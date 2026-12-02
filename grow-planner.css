@@ -74,6 +74,14 @@
 .tray-card[draggable=true] .tray-open { cursor:grab; }
 .tray-open:hover { border-color:#719375; }
 .tray-card .tray-open { border-radius:10px 10px 0 0; height:auto; }
+.stage-timing { overflow-wrap:anywhere; }
+.stage-timing summary { min-height:44px; align-content:center; color:var(--pl-green); font-size:13px; font-weight:700; cursor:pointer; }
+.stage-timing summary:hover { text-decoration:underline; }
+.stage-timing-facts { padding-bottom:8px; color:var(--pl-muted); font-size:13px; }
+.stage-timing-facts p+p { margin-top:4px; }
+.tray-card .stage-timing { padding-inline:8px; border-inline:1px solid #c8d1c3; border-bottom:1px solid #c8d1c3; background:var(--pl-white); }
+.tray-card .stage-timing summary,.tray-card .stage-timing-facts { font-size:12px; }
+.tray-card .stage-timing summary:focus-visible { outline-offset:0; }
 .tray-weight-button.pl-button { width:100%; justify-content:space-between; padding:7px 8px; border-radius:0 0 10px 10px;
   border:1px solid #c8d1c3; border-top:0; color:var(--pl-green); text-align:left; background:#f5f8ef; }
 .tray-weight-button.pl-button:hover { background:#e8f0e4; }
@@ -204,7 +212,7 @@ html:has(.planner #planner-dialog[open]) { overflow:hidden; }
 .weight-records small { display:block; color:var(--pl-muted); }
 @media (min-width:681px) and (max-width:960px) {
   .lane-cards { grid-template-columns:1fr; }
-  .tray-open { max-width:235px; }
+  .tray-card { max-width:235px; }
 }
 @media (max-width:680px) {
   .planner-main { padding:22px 15px 35px; }

@@ -178,6 +178,23 @@ function effectiveHistory(cycle) {
   }
   return history;
 }
+function previousStage(doc, cycle, stage, toPhase) {
+  const cropId=normalizeCrop(cycle.cropId), sownAt=time(effectiveHistory(cycle)[0].occurredAt);
+  let latest=null, latestSowing=-Infinity;
+  for (const prior of doc.cycles) {
+    if (prior.id===cycle.id || normalizeCrop(prior.cropId)!==cropId) continue;
+    const history=effectiveHistory(prior), sowing=time(history[0].occurredAt);
+    if (sowing>=sownAt || sowing<latestSowing) continue;
+    const index=history.findIndex(e=>e.toPhase===stage);
+    if (index<0) continue;
+    const start=history[index], end=history[index+1];
+    if (!end || end.toPhase==='ended' || (toPhase && end.toPhase!==toPhase)) continue;
+    if (sowing===latestSowing && time(end.occurredAt)<=time(latest.end.occurredAt)) continue;
+    latestSowing=sowing;
+    latest={name:prior.name,start,end,hours:(time(end.occurredAt)-time(start.occurredAt))/3600000};
+  }
+  return latest;
+}
 const phase = cycle => cycle.events.findLast(e=>e.toPhase)?.toPhase;
 const active = doc => doc.cycles.filter(c=>ACTIVE.includes(phase(c)));
 const empty = () => ({schema:SCHEMA,revision:0,cycles:[]});
@@ -457,7 +474,7 @@ function daypart(now) {
   return h<12?'morning':h<17?'midday':'evening';
 }
 const M={DAY,SCHEMA,PHASE,ACTIVE,MAX_PHOTO_LENGTH,empty,active,phase,parse,validate,createTray,previewTransition,confirmTransition,
-  saveHarvest,correctEvent,addNote,saveWeightSetup,addWeightCheck,importBackup,projection,digest,agenda,notes,effectiveHistory,localInstant,localInput,timeOptions,zoneAt,
+  saveHarvest,correctEvent,addNote,saveWeightSetup,addWeightCheck,importBackup,projection,previousStage,digest,agenda,notes,effectiveHistory,localInstant,localInput,timeOptions,zoneAt,
   formatTime,dayKey,dayDelta,startOfWeek,weekDay,bandText,eventLabel,daypart};
 if (typeof module==='object') module.exports=M; else root.GrowPlannerModel=M;
 })(typeof window==='undefined'?globalThis:window);

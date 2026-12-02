@@ -56,12 +56,27 @@ function setHTML(target, html) {
   if (target.renderedMarkup===html) return;
   const focused=document.activeElement;
   const key=target.contains(focused)?focused.dataset.focusKey:null;
+  const openKeys=new Set([...target.querySelectorAll('details[open] > summary[data-focus-key]')].map(n=>n.dataset.focusKey));
   target.innerHTML=html;
   target.renderedMarkup=html;
+  for (const summary of target.querySelectorAll('details > summary[data-focus-key]')) {
+    if (openKeys.has(summary.dataset.focusKey)) summary.parentElement.open=true;
+  }
   if (key) focus([...target.querySelectorAll('[data-focus-key]')].find(n=>n.dataset.focusKey===key));
 }
 const button=(text,action,attrs='',classes='')=>`<button type="button" class="pl-button ${classes}" data-action="${action}" ${attrs}>${text}</button>`;
 const trayAttrs=(c,location)=>`data-tray="${esc(c.id)}" data-focus-key="${esc(location+'-'+c.id)}"`;
+function stageTiming(prior, stage, boardTray=null) {
+  if (!prior) return '';
+  const {name,start,end,hours}=prior;
+  const rounded=Math.round(hours*10)/10;
+  const duration=hours>0&&rounded===0?'&lt;0.1 hours':`${rounded} ${rounded===1?'hour':'hours'}`;
+  const label=boardTray?'Last grow':{germination:'Last germination',blackout:'Last blackout',lights:'Last time under lights'}[stage];
+  return `<details class="stage-timing"><summary${boardTray?' '+trayAttrs(boardTray,'timing-board'):''}>${label} · ${duration}</summary>
+    <div class="stage-timing-facts"><p><strong>${esc(name)}</strong></p>
+    <p>${M.eventLabel(start.toPhase)} ${timestamp(start.occurredAt)}.</p>
+    <p>${M.eventLabel(end.toPhase)} ${timestamp(end.occurredAt)}.</p></div></details>`;
+}
 function plantArt(phase,big) {
   // The vector is an illustration keyed only to recorded phase. It is not a growth measurement.
   const green=phase==='lights', pale=phase==='blackout';
@@ -99,6 +114,7 @@ function card(c,instant,doc,position) {
         <span class="tray-handle"><span class="desktop-hint" aria-hidden="true">⠿ Drag or </span>Open tray →</span>
       </span>
     </button>
+    ${stageTiming(M.previousStage(doc,c,p.current),p.current,c)}
     ${button(W.boardGoal(doc,c,p.current,instant,descriptionId),'weight',weightAttrs,'tray-weight-button')}
   </article>`;
 }
@@ -353,15 +369,16 @@ function openTray(c,origin=null,backFocus=null) {
     ${p.current==='lights'?move('Mark harvested','harvested',true):preferBlackout?blackout+lights:lights+blackout}
     </div>`:'';
   const notes=M.notes(c);
+  const timing=live?stageTiming(M.previousStage(store.current(),c,p.current),p.current):'';
   showDialog('tray',c.name,`${M.PHASE[p.current]} · Tray ${c.id.slice(0,8)}`,`
     <section class="detail-info">
       ${getCardName(c)?`<p><strong>${esc(getCardName(c))}</strong></p>`:''}
       <p>Germination started ${timestamp(p.started)}.</p>
       ${live?`<p><strong>Day ${p.day}</strong> · ${hours} ${hours===1?'hour':'hours'} (${dayLabel}) since ${p.current==='germination'?'sowing':p.current==='blackout'?'starting blackout':'moving to light'}.</p>`:''}
     </section>
-    ${decision?`<section class="dialog-section">${germinationGuide(decision)}${heightGuide(p.height)}${actions}</section>`:actions}
+    ${decision?`<section class="dialog-section">${germinationGuide(decision)}${timing}${heightGuide(p.height)}${actions}</section>`:actions}
     ${live?`<section class="dialog-section">
-    ${decision?'':`<h3>What to look for</h3><p>${esc(currentWindow(p))}</p>${heightGuide(p.height)}${cuesList(p.cues)}`}
+    ${decision?'':`<h3>What to look for</h3><p>${esc(currentWindow(p))}</p>${timing}${heightGuide(p.height)}${cuesList(p.cues)}`}
     ${harvestDetail(p)}<p class="pl-help">Typical timing. Use what you observe. <a href="crops.html">Crop guide</a> · <a href="quick-start-source-log.html">Timing sources</a></p></section>`:''}
     ${p.current==='harvested'?harvestSummary(c):''}
     <div class="weight-portal">${button((live?'Weight check':'Weight history')+' <span aria-hidden="true">↗</span>','weight','','weight-detail-link')}</div>
@@ -423,6 +440,7 @@ function propose(c,to,{source,trigger}) {
   showDialog('transition',`${title}: ${c.name}?`,fromTray?'Record an actual event':'Proposed move',
     `<p>${esc(actionText)}</p><form>
     ${to!=='ended'?`<div class="detail-info">${readiness}
+    ${stageTiming(M.previousStage(store.current(),c,p.current,to),p.current)}
     ${heightGuide(to==='lights'?p.stageHeights.find(h=>h.phase===p.current):p.height)}
     ${p.status==='early'||p.status==='past'?'<p class="pl-help">This phase is outside the typical window now. You can still record the action you took.</p>':'<p class="pl-help">Typical, not a guarantee. Use what you observe.</p>'}</div>`:''}
     ${timeFields('Actual event time',now(),Date.parse(p.entry.occurredAt))}
