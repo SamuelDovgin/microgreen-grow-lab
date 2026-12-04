@@ -90,7 +90,7 @@ The earlier calculator used UC IPM’s general greenhouse reference of about **0
 
 ### Small batches and spray application
 
-The [empty-tray bleach calculator](site/dist/seed-sanitation.html?dilution=bleach#hocl-dilution) opens on **Tandil 7.5% · Hard-surface rinse-off**, which scales the bottle ratio above. Set your starting water volume, choose a matching label example below, or enter your bottle's bleach and water amounts.
+The [empty-tray bleach calculator](site/dist/seed-sanitation.html?dilution=bleach#hocl-dilution) opens on **Vertex CSS-6 · 200 ppm food-contact spray**. Choose the preset that matches your bottle and application method, or enter your bottle’s bleach and water amounts. On December 4, 2026, the calculator default moved from the nominal **1,000 ppm Tandil rinse-off** recipe to the **200 ppm Vertex** recipe to make a labeled no-rinse option easier to find. Both presets are available.
 
 | Label example | Label dilution | Add to 500 mL water | Application and finish |
 | --- | --- | --- | --- |

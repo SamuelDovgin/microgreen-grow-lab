@@ -55,7 +55,7 @@
     "docs/research_resource_log_2026-11-07.txt": "75e6296f31a954cf03e0f1624f3b1a79a35f6b432322c6603aa8bad148af7e17",
     "docs/research_resource_log_2026-11-09.txt": "49014b1b5861bdf075e74380e303342b8b87a0718d167bd85e43e32502bb91b1",
     "docs/research_resource_log_2026-11-15.txt": "95519ce8966203f7558551768b4009d38c4820870b2322a8f3365f9e3f737be7",
-    "docs/sanitation_16_tray_cleaning_and_sanitizing.md": "3f78855fd2cff5aea39a7e5408a7bf29641ea83fb526723b6878e4d1daee7d6c",
+    "docs/sanitation_16_tray_cleaning_and_sanitizing.md": "2e4083ec838de49d99c869c831a72987e2ffd23090da78d5a04f2d2b3c41f5f8",
     "docs/sanitation_17_seed_sanitation_research_and_timing.md": "79645fe17e59243c12671547b582509afb6db46f69db259c2938c28755f5a123",
     "docs/sanitation_18_hocl_log_reduction_and_grower_consensus.md": "1d5edf8ff9dbc14ed971d4f8252442893eeef858c2bc989b89a752c2891a277d",
     "docs/sanitation_19_tissue_culture_seed_disinfection_and_microgreen_protocols.md": "7c922aa1982cc4cd30c8359fb4a2091e9b2867169b53fd05a9acdc3b1028fba7",
@@ -122,7 +122,7 @@
     "research-log.html": "fca7173debdf2de83e1300b4eb01f0def1ed8a894896428cce137a585353daa6",
     "sanitation-source-log.html": "1ec77573f2c9ee0c158d502ab714d5a98069af06e9bbc8cc21570f96a2b809c6",
     "sanitation.css": "c0fc6c8b745c512aaa2b0a9b03448ab4e41e566d0fde976729386cfc812ba4a0",
-    "sanitation.html": "c4d01891be5bd84818c444c71e6adb360bc8f9a6ddb31125ac7602c32743a8a5",
+    "sanitation.html": "30f93e699ebf03d45c7d2c8fb801d9eb53520535f76e122397cabaf585dc80ee",
     "seed-rate-notes.html": "3fccfdc854512d87beb3608e23f8adce5084032cb413fba8824c450fdaf055be",
     "seed-rate-source-log.html": "46d8e398998ccc1f55b223b23c0611f495970a96c2eb86a4b7982684ace86f0b",
     "seed-rates.js": "553a3f2a30f2776bd088467e385f981b4bda9a5b281de37232eaaf41372ae710",
@@ -133,7 +133,7 @@
     "seed-sanitation-source-log.html": "adcdb909f62eb3623c1c7b5659b4e9a0e064e1f7ebf4d8405d2b1105c54e4b52",
     "seed-sanitation-tissue-culture.html": "2423830bf67b4627c11cfb8b3c68ae00309bc32b4e60254a07cb78a8e4e971b2",
     "seed-sanitation.css": "c8c3d5ccd75d329fc1f3b7526b22730048abfc0e970c5b00c37c472c8affc305",
-    "seed-sanitation.html": "0bc7fcb1ea0ef406a2e4f034a8a299991e35c3ddc5a30a3a6be8caa3406d683c",
+    "seed-sanitation.html": "1d171f6bdc622d875b259f19e72407ec8bda87f74526b9d63bf49363733f6ca8",
     "seed-sanitation.js": "cd50b42bb7312b93b84449b264666a9ecda28095456ee5421e9c24785539b7cd",
     "setup-assessment.html": "619dc913b29287fa133da8be9984e2d1bd8803f895baf68f2f7a06a7f24f43cb",
     "sources/Arthur-2025-herbal-microgreen-density-substrate.pdf": "1f97369073924e2b54c095eb7000aca26cd45a2d08589aaa64865369209273d4",
@@ -158,5 +158,5 @@
     "tray-weight.js": "8a399b2f24424e1b6d559bbe0c810bee2433b6b24c80972f35979da2f9c969ab"
   },
   "publisher": "grow-lab",
-  "source_commit": "9a70a9c26d92c6727dad1f2e75060b473b46ef3f"
+  "source_commit": "afde7dcb83a0872d9359951c71ffa2f42097d62d"
 }
