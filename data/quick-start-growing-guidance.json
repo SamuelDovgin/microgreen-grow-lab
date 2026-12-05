@@ -1,5 +1,5 @@
 {
-  "reviewed": "2026-11-16",
+  "reviewed": "2026-12-05",
   "basis": "Approximate synthesis of grower methods, not a statistical average or one combined recipe. Germination means covered establishment after sowing; first root emergence may be earlier. Blackout means additional loose-cover darkness. Soaking is excluded. Light means elapsed days in the lit growth phase, not continuous illumination. Ranges vary together; do not add all extremes. Buttons retain their selected starter calendar.",
   "crops": [
     {
@@ -133,6 +133,21 @@
       "quickLightHeight": "¾–1¼ in"
     },
     {
+      "cropId": "amaranth",
+      "name": "Red Garnet amaranth",
+      "germinationDays": [2, 3],
+      "extraBlackoutDays": [0, 0],
+      "lightDays": [14, 16],
+      "height": "¼–½ in · rough observation cue",
+      "note": "Use rooted, upright emergence to decide when to uncover. Inspect around days 17–18 from sowing for the first true leaf.",
+      "sources": ["G16", "G17"],
+      "nextStep": "direct-light",
+      "germinationReady": "Fine roots grip the coir and upright seedlings have emerged across most of the tray.",
+      "blackoutUse": "Remove the germination cover and move the tray straight to lights.",
+      "quickReady": "Rooted · upright seedlings",
+      "quickLightHeight": "¼–½ in"
+    },
+    {
       "cropId": "mung",
       "name": "Mung beans",
       "germinationDays": [
@@ -250,6 +265,18 @@
       "url": "https://onthegrow.net/blogs/microgreens/unlocking-the-secret-knowing-the-right-time-to-transition-microgreen-trays-from-weight-to-blackout",
       "kind": "Firsthand grower guide",
       "finding": "Uses a predominance of pale seedling growth over dark hulls and shoots beginning to bend under the contact cover to remove pressure. Loose blackout is optional; finish while stems support themselves. No universal start-blackout height is specified. Pea and mung card wording uses rooted emergence rather than hull colour."
+    },
+    "G16": {
+      "title": "Home Microgreens — Red Garnet amaranth",
+      "url": "https://homemicrogreens.com/product/red-garnet-amaranth-seed/",
+      "kind": "Supplier growing guide",
+      "finding": "Lists 2–3 days to germination, direct sowing and 5.9 g per 1020 tray. Treat the 2–3 days as an inspection window for rooted emergence."
+    },
+    "G17": {
+      "title": "Di Gioia et al. — Garnet Red amaranth",
+      "url": "https://www.frontiersin.org/journals/plant-science/articles/10.3389/fpls.2023.1220691/full",
+      "kind": "Replicated crop comparison at fixed seeding rates",
+      "finding": "Removed the cover after germination and moved directly into light. Harvested Garnet Red on day 18 in a greenhouse mat system. The quick-start light phase is estimated from the starter’s day 17–18 harvest and day 2–3 cover windows."
     }
   },
   "transitionBasis": "No verified universal height for starting loose blackout. Use tray-wide rooted emergence rather than the first root tip or a fixed day. The illustrated cues are an editorial synthesis, not a germination-percentage test; seed colour and tray lift vary by method. End stretch while shoots still support themselves."

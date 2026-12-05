@@ -107,8 +107,9 @@ function renderSeed(s,d){
  $('crop-title').textContent=crop.name;
  const sanitation=window.SeedSanitationData?.crops[crop.id];
  if(sanitation&&$('crop-sanitation'))$('crop-sanitation').innerHTML='<strong>Seed sanitation: '+esc(recipe.moistureTrial?'any edible-seed treatment follows its label':sanitation.status.toLowerCase())+'.</strong> <a href="seed-sanitation.html?crop='+encodeURIComponent(crop.id)+'">Why &amp; options ↗</a>';
- $('included-packet').hidden=!crop.includedPacket;
- $('included-packet').textContent=crop.ownedPacket?'Your packet: '+crop.ownedPacket.name+' · True Leaf Market. The selected coir starter and named supplier alternatives keep their own rates and methods.':crop.includedPacket?'Includes '+crop.includedPacket+'. Select its True Leaf recipe for packet-specific settings.':'';
+ const packet=crop.ownedPacket;
+ $('included-packet').hidden=!packet&&!crop.includedPacket;
+ $('included-packet').textContent=packet?'Your seed: '+packet.name+(packet.supplierRecipeId?' · True Leaf Market. The selected coir starter and named supplier alternatives keep their own rates and methods.':'.'):crop.includedPacket?'Includes '+crop.includedPacket+'. Select its True Leaf recipe for packet-specific settings.':'';
  $('confidence').textContent=recipe.id==='tested'?'Tested rate · context applies':recipe.id==='comparison'?'Starting rate from seed comparison':recipe.confidence||crop.confidence;
  $('source-context').innerHTML=sourceLink(recipe.source)+' · '+esc(recipe.note||crop.notes||'A published starting rate, scaled by usable surface area.')+' Source crop settings are restored where documented; depth, emergence assumptions and top load remain editable planning examples.';
  $('seed-size-basis').textContent=crop.seedSizeBasis+'. '+crop.seedForm+'. Count and weigh a representative sample; units/g = sample count ÷ dry grams.';

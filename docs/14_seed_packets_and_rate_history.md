@@ -1,8 +1,8 @@
 # Your seed packets, rate history and next harvest
 
-*Updated November 29, 2026. [Open the crop planner](site/dist/crops.html) · [My grow log](site/dist/grow-log.html) · [Published rate history](data/seed-rate-history.json) · [Source notebook](source_docs/research_resource_log_2026-11-07.txt).*
+*Updated December 5, 2026. [Open the crop planner](site/dist/crops.html) · [My grow log](site/dist/grow-log.html) · [Published rate history](data/seed-rate-history.json) · [Source notebook](source_docs/research_resource_log_2026-11-07.txt).*
 
-The supplied photo identifies **True Leaf Market Waltham 29 broccoli (1 lb), organic Daikon Minowase radish (1 lb), Black Oil sunflower (5 lb), and organic Speckled pea (5 lb)**. The planner shows all four packets plus mung beans from your previous grow. [U01 — user photo and instructions]
+The supplied photo identifies **True Leaf Market Waltham 29 broccoli (1 lb), organic Daikon Minowase radish (1 lb), Black Oil sunflower (5 lb), and organic Speckled pea (5 lb)**. The planner also shows your Red Garnet amaranth and mung beans from your previous grow. [U01 and U04 — user-provided seed details]
 
 ## Starting amounts ready in the planner
 
@@ -12,6 +12,7 @@ The supplied photo identifies **True Leaf Market Waltham 29 broccoli (1 lb), org
 | Daikon Minowase radish, organic | **35.42 g** | **No soak** | 15% more than the 30.8 g November 14 rate. The supplier’s 1 oz recipe remains selectable. |
 | Waltham 29 broccoli | **20 g** | **No soak** | Existing coir starter with an empty cover and no added paver. Supplier’s separate 1 oz recipe remains available. |
 | Speckled pea, organic | **225 g** | New coir trial selects **7 h** from the 6–8 h window. Old selects **6 h**. | The named supplier alternative uses 4–6 h cold soak, a dome and its own 5–8 oz mass range. |
+| Red Garnet amaranth | **7.5 g** | **No soak**. Surface-sow on moist coir and use an empty cover. | Check for rooted emergence around days 2–3, then move to lights. [Rate evidence](#december-5-red-garnet-amaranth-starting-rate) |
 | Mung beans | **153 g** | Existing 8–12 h window; selects **10 h** | 15% less than the 180 g choice recorded November 7. |
 
 All weights are **dry, before soaking**. The starter and supplier recipes can be compared using the planner’s recipe selector. [D37–D40; existing grower sources D31–D33 and seed comparison P01]
@@ -26,9 +27,15 @@ Start with **4 hours in cool potable water** for the 117 g shallow-coir tray. Th
 
 Reddit growers reported both a mold-free **4 h** tray and mold after a **4 h** soak. A grower using **6 h** reported good results with some batches of medium. These accounts leave the effect of soak duration on hull mold uncertain. The November 14 rinse-only coir recipe remains selectable under New as a comparison with the same seed weight and coir settings. [Mold-free 4 h report](https://www.reddit.com/r/microgreens/comments/1anv2op/black_oil_sunflower/) · [Mold after 4 h](https://www.reddit.com/r/microgreens/comments/1k40ck2/keep_having_mold_issues_with_sunflower/) · [6 h grower report](https://www.reddit.com/r/microgreens/comments/1cq7bn9/sunflower_just_remove_the_cover_after_blackout/)
 
+### December 5 Red Garnet amaranth starting rate
+
+Start with **7.5 g dry seed per nominal 1020 tray (200 in²)**, or **3.75 g per 100 in²**. Johnny’s used 7.5 g in its Garnet Red cultivar trial and reached first-true-leaf harvest around day 17. Di Gioia et al. sowed 7.5 seeds/cm² with a measured seed weight of 0.779 g per 1,000 seeds. That scales to about 7.54 g per 200 in², with harvest on day 18 on growing mats. Home Microgreens recommends 5.9 g for its Red Garnet seed. The best density for your seed lot and coir still needs a tray trial. [Johnny’s cultivar trial recommendation](https://www.johnnyseeds.com/vegetables/microgreens/microgreen-vegetables/amaranth-garnet-red-organic-microgreen-seed-2247MG.html) · [Di Gioia et al., Table 1](https://www.frontiersin.org/journals/plant-science/articles/10.3389/fpls.2023.1220691/full) · [Home Microgreens](https://homemicrogreens.com/product/red-garnet-amaranth-seed/)
+
+Scatter the fine seed evenly and mist gently if the surface needs moisture. Move to lights once fine roots grip the coir and seedlings stand upright across most of the tray. Check for the first true leaf around days 17–18. The card’s dated selector includes the previous **10 g** rate.
+
 ## Dated seed-rate choices
 
-The dated selectors on mung, sunflower and radish show current and previous website rates and any saved personal trial. A date records the revision. Record the actual sowing date and yield in the grow log.
+The dated selectors on mung, sunflower, radish and Red Garnet amaranth show current and previous website rates and any saved personal trial. A date records the revision. Record the actual sowing date and yield in the grow log.
 
 Recent Daikon Minowase radish revisions were **28 g (November 4) → 30.8 g (November 14) → 35.42 g (November 18)**. You felt the previous tray could have used more seed and chose a 15% increase for the next trial.
 
@@ -55,7 +62,7 @@ The rate model and actual UI tests cover history persistence/reload, area normal
 
 ## Approximate growing phases from other growers
 
-*Timing reviewed November 9, 2026; transition advice updated November 16.* These are practical ranges synthesized from multiple growers, not a statistical average. **Germination** below means the covered establishment period after sowing, not the first visible root. **Blackout** means extra loose-cover darkness after that period. **Light** means elapsed growing days under a normal daily light cycle, not 24-hour illumination. Soaking comes before these phases.
+*Timing reviewed November 9, 2026; transition advice updated November 16; Red Garnet added December 5.* These are practical ranges synthesized from multiple growers, not a statistical average. **Germination** below means the covered establishment period after sowing, not the first visible root. **Blackout** means extra loose-cover darkness after that period. **Light** means elapsed growing days under a normal daily light cycle, not 24-hour illumination. Soaking comes before these phases.
 
 <!-- BEGIN GROWER PHASE TABLE -->
 | Crop | Covered germination | Extra blackout | Under lights | Height at light transition |
@@ -64,6 +71,7 @@ The rate model and actual UI tests cover history persistence/reload, area normal
 | Daikon Minowase radish | ≈2–4 days | ≈0–2 days | ≈3–5 days | 1–2 in with stretch blackout. Earlier light is also used; do not chase height if stems lean. |
 | Waltham 29 broccoli | ≈2–3 days | ≈0–2 days | ≈3–7 days | 1–2 in with stretch blackout. Early-light methods uncover around ½–1 in; 2 in is not required. |
 | Speckled pea | ≈2–5 days | ≈0–3 days | ≈4–8 days | ¾–1¼ in for early light. Longer stretch methods vary; move before shoots tangle. |
+| Red Garnet amaranth | ≈2–3 days | ≈0 days | ≈14–16 days | ¼–½ in · rough observation cue. Use rooted, upright emergence to decide when to uncover. Inspect around days 17–18 from sowing for the first true leaf. |
 | Mung beans | ≈3–4 days | ≈0 days | ≈3–7 days | ½–1 in · rough observation cue. No grower-verified inch threshold found; use rooted, upright emergence. Timing evidence is limited. |
 <!-- END GROWER PHASE TABLE -->
 
@@ -78,6 +86,7 @@ There is **no verified fixed height for starting loose blackout**. Use the check
 - **Daikon Minowase radish · blackout is optional:** Check about 2–4 days after sowing. Short, pale stems have emerged across most of the tray and their roots grip the medium. Look for stems above the seed layer, rather than seeds with only white root tips. Remove the contact cover and move to lights. If the stems are short and you want more cutting length, use a loose, unweighted dark dome and check again in about 24 hours. Skip blackout if stems are already leaning.
 - **Waltham 29 broccoli · blackout is optional:** Check about 2–3 days after sowing. White stems with tiny yellow seed leaves cover most of the tray, roots hold in the coir, and the shoots are starting to lift the contact cover. Remove the contact cover and move to lights. If you want a little more stem length, flip the cover into a loose, unweighted dark dome and check again in about 24 hours.
 - **Speckled pea · short blackout recommended:** Check about 3 days after sowing. Thick shoots with hooked tips have emerged across most of the tray, the peas are anchored, and shoots are nudging the contact cover upward. If you see mostly swollen peas or bare roots, give them more time under the germination cover. Remove the weight and flip the cover into a loose dark dome for about 24 hours. Go straight to lights if the shoots are already crowding or tangling.
+- **Red Garnet amaranth · skip extra blackout:** Check about 2–3 days after sowing. Fine roots grip the coir and upright seedlings have emerged across most of the tray. Remove the germination cover and move the tray straight to lights.
 - **Mung beans · skip extra blackout:** Check about 3–4 days after sowing. Roots grip the medium and thick shoots stand upright across most of the tray. If you mostly see beans with white root tips, keep the germination cover on and check again. Remove the contact cover and move straight to lights. This mung bean method skips extra blackout.
 <!-- END TRANSITION CUES -->
 
@@ -91,6 +100,7 @@ The existing inch ranges describe **when to move into light**, measured above th
 | Broccoli | Piedmont: 3 covered days [G01]. On The Grow: 2–3 + 1 [G04]. Bootstrap: 2–3 + 0 [G06]. Yardibles: about 3 + 1–2, then 2–3 lit days at a 1–2-inch transition [G05]. | A 2-inch target belongs to a stretch method; earlier light also works. The typical 3–7 lit-day band does not capture every early harvest. |
 | Daikon radish | Piedmont: 3 covered days, 8 total [G01,G02]. Bootstrap: 2–3 + 0 [G06]. On The Grow: roughly 4 + 1 + 3–4 [G09]. True Leaf: 2–4 + 1–2, with taller stems [G10]. | Separate short/no-blackout recipes from the optional stretch; the old ½–1-inch universal note was too narrow. |
 | Speckled pea | Piedmont: 3 covered days, 9 total [G01,G02]. On The Grow’s 1020 method: 3 + 1, harvest 8–14 [G11]. Bootstrap: 2–3 + 1–3 [G06]. LaNiTex: light around 0.8–1.2 inches, later tendril harvest [G12]. | A wide range reflects tray and harvest differences. The height cue is for early light, not a required stretch target. |
+| Red Garnet amaranth | Home Microgreens lists 2–3 days to germination [G16]. Di Gioia et al. uncovered after germination and harvested on day 18 [G17]. Johnny’s averaged 17 days in its yield trial [D71]. | Check for rooted emergence around days 2–3, then go straight to lights. The 14–16 day light phase comes from subtracting the covered days from the 17–18 day harvest window. |
 | Mung | MP Seeds: 3–4 covered days + about 3 lit [G13]. Vitality: 3–4 covered + about 7 lit, although its total-time heading conflicts [G14]. | Evidence is thinner. Show 0 extra blackout and 3–7 lit days; retain an explicitly rough height cue rather than invent a verified cutoff. |
 
 Light durations are directly reported where available (Yardibles, Vitality, MP Seeds) and otherwise inferred from a source’s light-start and harvest timing. Piedmont’s two table vintages are context, not a single matched experiment. Generic crop methods are not measurements of your exact cultivar or seed lot. See the [complete review notebook](source_docs/research_resource_log_2026-11-09.txt) and [machine-readable card guidance](data/quick-start-growing-guidance.json).
@@ -112,3 +122,5 @@ Light durations are directly reported where available (Yardibles, Vitality, MP S
 - **G12 — [LaNiTex — pea shoots](https://lanitexhydrogarden.com.au/blogs/microgreen-blog/how-to-grow-pea-microgreens-australia)**. Two to three dark days, light at two to three centimetres (about 0.8–1.2 inches), ten to sixteen days to a later tendril harvest. Different harvest target from a young Speckled crop.
 - **G13 — [MP Seeds — mung bean microgreens](https://mpseeds.eu/mung-bean-microgreens-seeds)**. Microgreen prose: three to four days germination and another three in light. Product table says three to four blackout days and eight to nine total. These are overlapping dark-stage labels, not two sequential dark periods; timing is internally inconsistent.
 - **G14 — [Vitality Farms — Growing Micros, mung p. 40 and radish p. 42](https://vitalityfarmscompany.com/wp-content/uploads/2022/04/micro-grow-notes.pdf)**. Mung: three to four stacked days then about seven lit days, conflicting with its seven-to-ten-day harvest heading. Radish: two to four stacked days then three to four lit days. Contributed recipes are not independently replicated trials.
+- **G16 — Home Microgreens.** Red Garnet germination is listed at 2–3 days with no presoak. [Supplier growing guide](https://homemicrogreens.com/product/red-garnet-amaranth-seed/)
+- **G17 — Di Gioia et al.** Garnet Red went to light after covered germination and was harvested on day 18 in a greenhouse mat system. [Methods and Table 1](https://www.frontiersin.org/journals/plant-science/articles/10.3389/fpls.2023.1220691/full)

@@ -1,5 +1,5 @@
 {
-  "version": "2026-11-18",
+  "version": "2026-12-05",
   "retiredCropIds": {
     "pea-speckled": {
       "cropId": "pea-basic",
@@ -7664,11 +7664,11 @@
     },
     {
       "id": "amaranth",
-      "name": "Amaranth · Garnet Red",
-      "species": "Amaranthus tricolor / cruentus trade types",
+      "name": "Red Garnet amaranth",
+      "species": "Amaranthus tricolor",
       "family": "Amaranthaceae",
       "group": "amaranth",
-      "defaultGrams": 10.0,
+      "defaultGrams": 7.5,
       "referenceAreaIn2": 200,
       "referenceAreaBasis": "Nominal 1020 comparison, 200 in²",
       "harvestDays": [
@@ -7691,12 +7691,12 @@
       "seedSizeSource": null,
       "source": "D02",
       "confidence": "Published starting rate",
-      "notes": "Confirm supplier botanical identity; “Garnet Red” is not a complete species identifier.",
+      "notes": "",
       "alternatives": [
         {
           "id": "comparison",
           "label": "Seed rate comparison · starting plan",
-          "grams": 10.0,
+          "grams": 7.5,
           "area": 200,
           "harvest": [
             17,
@@ -7708,7 +7708,7 @@
           ],
           "method": "light-stack",
           "source": "P01",
-          "note": "10 g dry seed for a standard 1020 starting plan. Johnny’s Garnet Red used 7.5 g, Home Microgreens lists 5.9 g, Piedmont uses 10 g, and Bootstrap and On The Grow list 15 g. Use 10 g and keep the heavier rates as references.",
+          "note": "7.5 g dry seed for a standard 1020 starting plan. Johnny’s Garnet Red trial used 7.5 g. Di Gioia et al. used the equivalent of about 7.54 g per 200 in² on growing mats. Home Microgreens lists 5.9 g, Piedmont uses 10 g, and Bootstrap and On The Grow list 15 g. Start at 7.5 g for a first-true-leaf crop and assess the stand from your seed lot.",
           "soakBasis": "Selected crop or group planning window; check the seed lot.",
           "soak": [
             0,
@@ -7723,7 +7723,10 @@
             "D02",
             "D16",
             "D36",
-            "D41"
+            "D41",
+            "D56",
+            "D71",
+            "D72"
           ],
           "substrateId": "peat"
         },
@@ -7742,7 +7745,7 @@
           ],
           "method": "light-stack",
           "source": "D02",
-          "note": "Confirm supplier botanical identity; “Garnet Red” is not a complete species identifier.",
+          "note": "",
           "soakBasis": "Selected crop or group planning window; check the seed lot.",
           "soak": [
             0,
@@ -7876,6 +7879,11 @@
         "germination": "95% example, replace with lot test",
         "establishment": "90% conditional example, replace with tray emergence",
         "soak": "Named recipe when explicit; otherwise editorial window, not an optimum"
+      },
+      "ownedPacket": {
+        "cropId": "amaranth",
+        "name": "Red Garnet amaranth",
+        "source": "U04"
       }
     },
     {
@@ -12364,6 +12372,24 @@
       "accessed": "2026-11-04",
       "local": null
     },
+    "D71": {
+      "id": "D71",
+      "title": "Johnny’s · Garnet Red amaranth",
+      "url": "https://www.johnnyseeds.com/vegetables/microgreens/microgreen-vegetables/amaranth-garnet-red-organic-microgreen-seed-2247MG.html",
+      "kind": "Cultivar-specific supplier trial recommendation",
+      "note": "7.5 g per tray and an average of 17 days to first-true-leaf harvest in the supplier’s yield trial.",
+      "accessed": "2026-12-05",
+      "local": null
+    },
+    "D72": {
+      "id": "D72",
+      "title": "Di Gioia et al. 2023 · Garnet Red amaranth",
+      "url": "https://www.frontiersin.org/journals/plant-science/articles/10.3389/fpls.2023.1220691/full",
+      "kind": "Replicated crop comparison at fixed seeding rates",
+      "note": "Garnet Red was sown at 7.5 seeds/cm² with 0.779 g per 1,000 seeds, equivalent to about 7.54 g per 200 in². Harvest was on day 18 on growing mats.",
+      "accessed": "2026-12-05",
+      "local": null
+    },
     "U01": {
       "id": "U01",
       "title": "Your seed packets and 180 g mung trial · November 7",
@@ -12371,6 +12397,15 @@
       "kind": "User-provided setup and trial choice",
       "note": "Photo confirms True Leaf Waltham 29 broccoli, organic Daikon Minowase radish, black-oil sunflower and organic Speckled pea. User reports starting mung with 180 g dry seed. Actual sowing date, seed lot, tray measurements and yield are not supplied; no harvest result is inferred.",
       "accessed": "2026-11-07",
+      "local": null
+    },
+    "U04": {
+      "id": "U04",
+      "title": "Your Red Garnet amaranth seed · December 5",
+      "url": "seed-rate-notes.html#december-5-red-garnet-amaranth-starting-rate",
+      "kind": "User-reported seed ownership",
+      "note": "The cultivar is user-reported. Supplier, packet size, lot, sowing date and harvest yield were not supplied.",
+      "accessed": "2026-12-05",
       "local": null
     },
     "U02": {
@@ -13534,7 +13569,7 @@
         "CK": 28.4
       },
       "meanGrams": 15.8,
-      "startingGrams": 10.0,
+      "startingGrams": 7.5,
       "profileIds": [
         "amaranth"
       ],
@@ -13544,9 +13579,11 @@
         "D05",
         "D47",
         "D55",
-        "D56"
+        "D56",
+        "D71",
+        "D72"
       ],
-      "auditNote": "Johnny’s Garnet Red used 7.5 g, Home Microgreens lists 5.9 g, Piedmont uses 10 g, and Bootstrap and On The Grow list 15 g. Use 10 g and keep the heavier rates as references."
+      "auditNote": "Johnny’s Garnet Red trial used 7.5 g. Di Gioia et al. used the equivalent of about 7.54 g per 200 in² on growing mats. Home Microgreens lists 5.9 g, Piedmont uses 10 g, and Bootstrap and On The Grow list 15 g. Start at 7.5 g for a first-true-leaf crop and assess the stand from your seed lot."
     },
     {
       "crop": "Chia",
@@ -15341,6 +15378,20 @@
         "source": "U03",
         "commit": null,
         "evidence": "Trial choice; yield has not been measured"
+      },
+      {
+        "id": "2026-12-05-amaranth",
+        "cropId": "amaranth",
+        "changedAt": null,
+        "date": "2026-12-05",
+        "dateBasis": "Recommendation date in America/Chicago",
+        "fromGrams": 10,
+        "toGrams": 7.5,
+        "referenceAreaIn2": 200,
+        "reason": "Use the 7.5 g Garnet Red supplier trial rate as the starter. A separate study used about 7.54 g per 200 in² at a fixed density.",
+        "source": "P01",
+        "commit": null,
+        "evidence": "Cultivar-specific trial references D71 and D72; local yield unknown"
       }
     ]
   },
@@ -15372,6 +15423,11 @@
       "packLb": 5,
       "source": "D37",
       "supplierRecipeId": "speckled-organic"
+    },
+    {
+      "cropId": "amaranth",
+      "name": "Red Garnet amaranth",
+      "source": "U04"
     }
   ],
   "videos": [

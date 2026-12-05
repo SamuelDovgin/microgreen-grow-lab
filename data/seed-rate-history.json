@@ -1543,6 +1543,20 @@
       "source": "U03",
       "commit": null,
       "evidence": "Trial choice; yield has not been measured"
+    },
+    {
+      "id": "2026-12-05-amaranth",
+      "cropId": "amaranth",
+      "changedAt": null,
+      "date": "2026-12-05",
+      "dateBasis": "Recommendation date in America/Chicago",
+      "fromGrams": 10,
+      "toGrams": 7.5,
+      "referenceAreaIn2": 200,
+      "reason": "Use the 7.5 g Garnet Red supplier trial rate as the starter. A separate study used about 7.54 g per 200 in² at a fixed density.",
+      "source": "P01",
+      "commit": null,
+      "evidence": "Cultivar-specific trial references D71 and D72; local yield unknown"
     }
   ]
 }
