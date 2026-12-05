@@ -2,7 +2,7 @@
 'use strict';
 const M=typeof module==='object'?require('./grow-planner-model.js'):root.GrowPlannerModel;
 const KEY='grow-lab:planner:v1';
-const CONFLICT='Planner changed in another tab. Nothing from this action was saved. Review the refreshed tray and try again.';
+const CONFLICT='Planner changed in another tab. Nothing from this action was saved. Review the refreshed records and try again.';
 function open({storage,lock=fn=>fn()}) {
   let doc=M.empty(), baseline=null, readable=false, issue='';
   function refresh() {

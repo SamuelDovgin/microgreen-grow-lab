@@ -12,6 +12,7 @@ const store=S.open({
 });
 const dateLong=new Intl.DateTimeFormat('en-US',{weekday:'long',month:'long',day:'numeric'});
 const dateShort=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric'});
+const diaryDate=new Intl.DateTimeFormat('en-US',{dateStyle:'medium'});
 const agendaDate=new Intl.DateTimeFormat('en-US',{weekday:'short',month:'short',day:'numeric'});
 const hour=new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit'});
 const dateOnly=key=>new Date(key+'T12:00');
@@ -26,6 +27,7 @@ let view='board', lastLiveView='board', weekOffset=0, weekAnchor=M.startOfWeek(n
 let change=null, returnTo=null, busy=false;
 const esc=x=>String(x??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const find=id=>store.current().cycles.find(c=>c.id===id);
+const findSprout=id=>M.sproutBatches(store.current()).find(batch=>batch.id===id);
 const guideText='No reliable standard window stored. Use the crop guide and what you observe.';
 const getCardName=c=>c.name===c.cropMethodSnapshot.cropName?'':c.cropMethodSnapshot.cropName;
 const flag=p=>p.current==='lights'&&['early','none'].includes(p.status)?'Growing under lights':
@@ -153,6 +155,20 @@ function renderHistory(doc) {
     .sort((a,b)=>Date.parse(b.e.occurredAt)-Date.parse(a.e.occurredAt));
   setHTML(el('history'),rows.length?`<div class="past-list">${rows.map(({c,e})=>`<button type="button" class="past-grow" data-action="open" ${trayAttrs(c,'history')}><strong>${esc(c.name)}</strong><span>${M.PHASE[e.toPhase]}</span>${harvestWeight(c)?`<span>${harvestWeight(c)}</span>`:''}<small>${timestamp(e.occurredAt)}</small></button>`).join('')}</div>`:'<div class="lane-empty">Harvested and ended trays will appear here with their complete history.</div>');
 }
+function renderSprouts(doc) {
+  const batches=[...M.sproutBatches(doc)].sort((a,b)=>Number(!!a.finishedOn)-Number(!!b.finishedOn) ||
+    (b.finishedOn || b.startedOn).localeCompare(a.finishedOn || a.startedOn));
+  const date=key=>`<time datetime="${key}">${diaryDate.format(dateOnly(key))}</time>`;
+  setHTML(el('sprout-batches'),batches.length?`<ul class="sprout-batches">${batches.map(batch=>{
+    const name=M.SPROUT_TYPES[batch.beanType], label=`${name} batch started ${diaryDate.format(dateOnly(batch.startedOn))}`;
+    const attrs=action=>`data-sprout="${esc(batch.id)}" data-focus-key="${esc(action+'-'+batch.id)}" aria-label="${esc(action+' '+label)}"`;
+    return `<li class="sprout-batch"><div><h3>${name}</h3><p>Soak started ${date(batch.startedOn)} ·
+      ${batch.finishedOn?`Finished ${date(batch.finishedOn)}`:'In progress'}</p>
+      ${batch.note?`<p class="note-text">${esc(batch.note)}</p>`:''}</div>
+      <div class="pl-actions">${batch.finishedOn?'':button('Finish batch','sprout-finish',attrs('Finish'))}
+      ${button('Edit batch','sprout-edit',attrs('Edit'),'pl-quiet')}</div></li>`;
+  }).join('')}</ul>`:'<p class="sprout-empty">No sprout batches yet.</p>');
+}
 function render() {
   if (dragId) return;
   const doc=store.current(), instant=now(), rows=M.digest(doc,instant), count=M.active(doc).length;
@@ -171,6 +187,7 @@ function render() {
   if (view==='board') renderBoard(doc,instant);
   if (view==='calendar') renderCalendar(doc,instant);
   if (view==='history') renderHistory(doc);
+  renderSprouts(doc);
 }
 function chooseView(next) {
   if (next==='history') {
@@ -212,6 +229,8 @@ function focusAfter() {
   if (returnTo?.isConnected && returnTo.getClientRects().length) focus(returnTo);
   else if (returnTo?.dataset.tray) focus([...document.querySelectorAll('[data-tray]')].find(n=>
     n.dataset.tray===returnTo.dataset.tray&&n.dataset.action===returnTo.dataset.action&&n.getClientRects().length)||el('add-tray'));
+  else if (returnTo?.dataset.sprout) focus([...el('sprout-batches').querySelectorAll('[data-action="sprout-edit"]')].find(n=>
+    n.dataset.sprout===returnTo.dataset.sprout)||el('add-sprout'));
   else focus(el('add-tray'));
   returnTo=null;
 }
@@ -249,6 +268,19 @@ function timeFields(heading, instant, earliest=-Infinity) {
   <p class="pl-help">Use the local time when it happened. Earlier dates are welcome.</p></fieldset>`;
 }
 const formFooter=(save,back='Cancel')=>`<div class="pl-actions"><button class="pl-button pl-primary" type="submit">${esc(save)}</button>${button(back,'close')}</div>`;
+function editSprout(origin, batch, finishing=false) {
+  const today=M.dayKey(now());
+  showDialog('sprout',finishing?'Finish sprout batch':batch?'Edit sprout batch':'Add sprout batch','Bean sprout diary',`<form>
+    <label>Bean type <select name="beanType" required><option value="">Choose a bean</option>
+    ${Object.entries(M.SPROUT_TYPES).map(([value,label])=>timeOption(value,label,batch?.beanType)).join('')}</select></label>
+    <div class="fields-two sprout-dates">
+      <label>Soak start date <input type="date" name="startedOn" value="${batch?.startedOn ?? today}" max="${today}" required></label>
+      <label>Finish date <input type="date" name="finishedOn" value="${batch?.finishedOn ?? (finishing?today:'')}" max="${today}" ${finishing?'required':''}></label>
+    </div>
+    <p class="pl-help">Use the day you first soaked the beans and the day you harvested or ended the batch. Leave the finish date blank while it’s growing.</p>
+    <label>Notes (optional) <textarea name="note" maxlength="1500" placeholder="For example, dry seed weight or how the batch turned out">${esc(batch?.note)}</textarea></label>
+    ${formFooter(finishing?'Save finish date':'Save batch')}</form>`,{batchId:batch?.id},origin);
+}
 const sameMinute=(at,initial)=>Date.parse(at)===Math.floor(initial/60000)*60000;
 function refreshFold() {
   const form=dialog.querySelector('form');
@@ -519,6 +551,8 @@ async function submit(event) {
       harvest:d=>M.saveHarvest(d,input),
       weightSetup:d=>M.saveWeightSetup(d,{...input,setup:W.readSetup(data,find(state.trayId))},opts),
       weightCheck:d=>M.addWeightCheck(d,{...input,check:W.readCheck(data)},opts),
+      sprout:d=>M.saveSproutBatch(d,{batchId:state.batchId,beanType:data.get('beanType'),startedOn:data.get('startedOn'),
+        finishedOn:data.get('finishedOn'),note},opts),
       import:d=>M.importBackup(d,state.backup)
     };
     const before=store.current(), next=await store.commit(state.expected,updates[state.mode]);
@@ -527,8 +561,9 @@ async function submit(event) {
     render();
     status(state.mode==='transition'?M.eventLabel(state.to)+'.':
       state.mode==='weightCheck'?'Weight check saved.':
+      state.mode==='sprout'?'Sprout batch saved.':
       state.mode==='import'?'':'Saved.');
-    if (state.mode==='import') backupStatus(next===before?'This backup has no new trays to add.':'Planner backup imported.');
+    if (state.mode==='import') backupStatus(next===before?'This backup has no new records to add.':'Planner backup imported.');
     const c=find(state.trayId);
     if (['weightSetup','weightCheck'].includes(state.mode) && c) openWeight(c,null,state.fromTray);
     else if (state.fromTray && c) openTray(c,null,state.mode==='transition'?null:state.backFocus);
@@ -562,9 +597,11 @@ el('backup-file').addEventListener('change',async event=>{
     const backup=M.parse(await file.text());
     // Validate the full proposed merge before asking the grower to confirm it.
     const before=store.current(), next=M.importBackup(before,backup);
-    const additions=next.cycles.length-before.cycles.length;
-    if (!additions) { showError();backupStatus('This backup has no new trays to add.');return; }
-    showDialog('import','Import planner backup','Restore trays',`<form><p>Add ${additions} ${additions===1?'tray':'trays'} from this backup. Existing records stay as they are. Identical copies are skipped.</p>${formFooter('Confirm import')}</form>`,
+    if (next===before) { showError();backupStatus('This backup has no new records to add.');return; }
+    const trays=next.cycles.length-before.cycles.length;
+    const sprouts=M.sproutBatches(next).length-M.sproutBatches(before).length;
+    const additions=[trays&&`${trays} ${trays===1?'tray':'trays'}`,sprouts&&`${sprouts} ${sprouts===1?'sprout batch':'sprout batches'}`].filter(Boolean).join(' and ');
+    showDialog('import','Import planner backup','Restore planner records',`<form><p>Add ${additions} from this backup. Identical copies are skipped.</p>${formFooter('Confirm import')}</form>`,
       {backup},document.querySelector('[data-action=import]'));
   } catch (error) { showError(error.message); }
 });
@@ -573,6 +610,11 @@ document.addEventListener('click',event=>{
   if (!b || busy) return;
   const action=b.dataset.action, c=find(b.dataset.tray||change?.trayId);
   if (action==='add') startTray(b);
+  if (action==='sprout-add') editSprout(b);
+  if (action==='sprout-edit'||action==='sprout-finish') {
+    const batch=findSprout(b.dataset.sprout);
+    if (batch) editSprout(b,batch,action==='sprout-finish');
+  }
   if (action==='open'&&c) openTray(c,b);
   if (action==='close') cancel();
   if (action==='transition'&&c) propose(c,b.dataset.to,{source:'drawer',trigger:b});

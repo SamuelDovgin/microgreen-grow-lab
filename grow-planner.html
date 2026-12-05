@@ -3,21 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Track your microgreen trays, get automatic cover and harvest forecasts, and record actual growth stages.">
+<meta name="description" content="Track microgreen trays and forecasts, record actual growth stages, and keep a bean sprout diary.">
 <meta name="theme-color" content="#f5f4ed">
 <title>Grow Planner · Grow Lab</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="grow-planner.css?v=20261122-stack-breakdown">
+<link rel="stylesheet" href="grow-planner.css?v=20261205-bean-sprouts">
 <script defer src="crop-data.js?v=20261117-stage-heights"></script>
 <script defer src="crop-model.js?v=20261117-stage-heights"></script>
 <script defer src="seed-rates.js?v=20261122-dated-sowing"></script>
 <script defer src="coir-model.js?v=20261122-dated-sowing"></script>
 <script defer src="tray-weight-model.js?v=20261125-watering-trials"></script>
-<script defer src="grow-planner-model.js?v=20261126-optional-blackout"></script>
-<script defer src="grow-planner-store.js"></script>
+<script defer src="grow-planner-model.js?v=20261205-bean-sprouts"></script>
+<script defer src="grow-planner-store.js?v=20261205-bean-sprouts"></script>
 <script defer src="tray-weight.js?v=20261126-optional-blackout"></script>
-<script defer src="grow-planner.js?v=20261126-optional-blackout"></script>
+<script defer src="grow-planner.js?v=20261205-bean-sprouts"></script>
 </head>
 <body class="planner">
 <a class="skip" href="#main">Skip to planner</a>
@@ -33,7 +33,7 @@
     <div>
       <p class="planner-kicker"><span aria-hidden="true"></span>Your growing workspace</p>
       <h1 id="planner-title">Grow Planner</h1>
-      <p class="planner-lead">Add a tray to get suggested check dates. Record each move to keep its forecast up to date.</p>
+    <p class="planner-lead">Add a tray to get suggested check dates. Record each move to keep its forecast up to date. <a href="#sprout-diary">Bean sprout diary ↓</a></p>
     </div>
     <button class="pl-button pl-primary" id="add-tray" data-action="add"><span aria-hidden="true">＋</span> Add one tray</button>
   </section>
@@ -69,8 +69,8 @@
   </section>
   <section class="planner-utility" aria-label="Planner data and growing guides">
     <div>
-      <h2>Keep a copy of your trays</h2>
-      <p>Saved in this browser. Records don’t sync across devices or with My Grow Log. Export a backup to keep a copy or move to another browser.</p>
+      <h2>Keep a copy of your grows</h2>
+      <p>Trays and sprout batches are saved in this browser. Export a backup to keep a copy or move to another browser. My Grow Log has its own records.</p>
       <div class="pl-actions">
         <button class="pl-button" data-action="export">Export backup</button>
         <button class="pl-button" data-action="import">Import backup</button>
@@ -82,6 +82,16 @@
       <h2>Growing references</h2>
       <div class="guide-links"><a href="crops.html">Crop guide ↗</a><a href="coir.html">Coir guide ↗</a><a href="grow-log.html">My Grow Log ↗</a></div>
     </div>
+  </section>
+  <section class="sprout-diary" id="sprout-diary" aria-labelledby="sprout-diary-heading">
+    <div class="sprout-diary-head">
+      <div>
+        <h2 id="sprout-diary-heading">Bean sprout diary</h2>
+        <p>Track mung bean and soybean batches from the first soak to harvest. <a href="crops.html#bean-sprouts">Bowl, colander &amp; towel method ↗</a></p>
+      </div>
+      <button type="button" class="pl-button pl-primary" id="add-sprout" data-action="sprout-add">Add sprout batch</button>
+    </div>
+    <div id="sprout-batches"></div>
   </section>
   <noscript><p class="pl-alert">Enable JavaScript to track trays in this browser.</p></noscript>
 </main>

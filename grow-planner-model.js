@@ -8,6 +8,7 @@ const DAY = 86400000, CHECK_EARLY_MS = 4*60*60*1000, SCHEMA = 'grow-lab-planner/
 const MAX_PHOTO_LENGTH = 80*1024;
 const PHASE = {germination:'Germination', blackout:'Optional Blackout', lights:'Under Lights', harvested:'Harvested', ended:'Ended'};
 const ACTIVE = ['germination','blackout','lights'];
+const SPROUT_TYPES = Object.freeze({mung:'Mung bean',soybean:'Soybean'});
 const kindFor = {germination:'germination_started', blackout:'blackout_started', lights:'lights_started', harvested:'harvested', ended:'ended'};
 const dateText = new Intl.DateTimeFormat('en-CA', {year:'numeric', month:'2-digit', day:'2-digit'});
 const fmtLong = new Intl.DateTimeFormat('en-US', {dateStyle:'medium', timeStyle:'short'});
@@ -198,6 +199,7 @@ function previousStage(doc, cycle, stage, toPhase) {
 const phase = cycle => cycle.events.findLast(e=>e.toPhase)?.toPhase;
 const active = doc => doc.cycles.filter(c=>ACTIVE.includes(phase(c)));
 const empty = () => ({schema:SCHEMA,revision:0,cycles:[]});
+const sproutBatches = doc => doc.sproutBatches ?? [];
 const notes = cycle => cycle.events.filter(e=>e.kind==='note_added');
 function withinTimeline(rows, index) {
   const current = time(rows[index].occurredAt);
@@ -212,8 +214,18 @@ function validateHarvest(harvest) {
   requireThat(photo===null || typeof photo==='string' && photo.length<=MAX_PHOTO_LENGTH &&
     /^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]*={0,2}$/.test(photo),'The tray contains an invalid harvest photo.');
 }
+function validateSproutBatch(batch) {
+  requireThat(object(batch) && typeof batch.beanType==='string' && Object.hasOwn(SPROUT_TYPES,batch.beanType),'Choose mung bean or soybean.');
+  requireThat(typeof batch.startedOn==='string' && dateAt(batch.startedOn,0),'Enter a valid soak start date.');
+  if (batch.finishedOn!==null) {
+    requireThat(typeof batch.finishedOn==='string' && dateAt(batch.finishedOn,0),'Enter a valid finish date.');
+    requireThat(batch.finishedOn>=batch.startedOn,'The finish date must be on or after the soak start date.');
+  }
+  requireThat(batch.note===null || text(batch.note,1500),'Enter a sprout note up to 1,500 characters.');
+}
 function validate(doc) {
   requireThat(object(doc) && doc.schema===SCHEMA && revision(doc.revision) && Array.isArray(doc.cycles)
+    && (doc.sproutBatches===undefined || Array.isArray(doc.sproutBatches))
     && (doc.exportedAt===undefined||isInstant(doc.exportedAt)), 'This is not a supported Grow Planner backup.');
   const ids = new Set();
   function unique(id) {
@@ -272,6 +284,10 @@ function validate(doc) {
       validateHarvest(c.harvest);
     }
   }
+  for (const batch of sproutBatches(doc)) {
+    validateSproutBatch(batch);
+    unique(batch.id);
+  }
   return doc;
 }
 function parse(raw) {
@@ -286,7 +302,23 @@ function enteredAt(occurredAt, now, earliest=-Infinity) {
   requireThat(n>=earliest,'Actual time cannot be before the preceding stage.');
   return stamp(n);
 }
-const nextDoc = (doc, cycles) => validate({schema:SCHEMA,revision:doc.revision+1,cycles});
+function nextDoc(doc, cycles, batches=sproutBatches(doc)) {
+  const next={schema:SCHEMA,revision:doc.revision+1,cycles};
+  if (batches.length) next.sproutBatches=batches;
+  return validate(next);
+}
+function saveSproutBatch(doc, input, {now,id}) {
+  const batches=sproutBatches(doc), existing=input.batchId?batches.find(batch=>batch.id===input.batchId):null;
+  requireThat(!input.batchId || existing,'This sprout batch is no longer available.');
+  const batch={id:existing?.id ?? id(),beanType:input.beanType,startedOn:input.startedOn,
+    finishedOn:input.finishedOn || null,note:input.note?.trim() || null};
+  validateSproutBatch(batch);
+  const today=dayKey(now);
+  requireThat(batch.startedOn<=today && (!batch.finishedOn || batch.finishedOn<=today),'Use actual dates through today.');
+  if (existing && Object.keys(batch).every(key=>batch[key]===existing[key])) return doc;
+  const updated=existing?batches.map(row=>row===existing?batch:row):[...batches,batch];
+  return nextDoc(doc,doc.cycles,updated);
+}
 function createTray(doc, input, {now,id,guidance}) {
   const crop = findCrop(input.cropId);
   requireThat(crop,'Choose a crop.');
@@ -387,18 +419,23 @@ function addWeightCheck(doc, input, {now,id}) {
       stageId:stage.id,setupId:setup.id,check};
   });
 }
+const canonical = obj => Array.isArray(obj) ? obj.map(canonical) : object(obj)
+  ? Object.fromEntries(Object.keys(obj).sort().map(k=>[k,canonical(obj[k])])) : obj;
+function backupAdditions(current, incoming, label) {
+  const known=new Map(current.map(row=>[row.id,row])), additions=[];
+  for (const row of incoming) {
+    if (!known.has(row.id)) additions.push(row);
+    else requireThat(JSON.stringify(canonical(known.get(row.id)))===JSON.stringify(canonical(row)),
+      `A ${label} in this backup differs from a ${label} already saved here. Nothing was imported. To restore this version, use a separate browser profile.`);
+  }
+  return additions;
+}
 function importBackup(doc, backup) {
   validate(backup);
-  const known=new Map(doc.cycles.map(c=>[c.id,c]));
-  const additions=[];
-  const canonical = obj => Array.isArray(obj) ? obj.map(canonical) : object(obj)
-    ? Object.fromEntries(Object.keys(obj).sort().map(k=>[k,canonical(obj[k])])) : obj;
-  for (const c of backup.cycles) {
-    if (!known.has(c.id)) additions.push(c);
-    else requireThat(JSON.stringify(canonical(known.get(c.id)))===JSON.stringify(canonical(c)),
-      'A tray in this backup differs from a tray already saved here. Nothing was imported. To restore this version, use a separate browser profile.');
-  }
-  return additions.length?nextDoc(doc,[...doc.cycles,...additions]):doc;
+  const trays=backupAdditions(doc.cycles,backup.cycles,'tray');
+  const sprouts=backupAdditions(sproutBatches(doc),sproutBatches(backup),'sprout batch');
+  if (!trays.length && !sprouts.length) return doc;
+  return nextDoc(doc,[...doc.cycles,...trays],[...sproutBatches(doc),...sprouts]);
 }
 function projection(cycle, now, guidance) {
   const history=effectiveHistory(cycle), started=history[0].occurredAt, entry=history.at(-1), current=entry.toPhase;
@@ -473,7 +510,8 @@ function daypart(now) {
   const h=new Date(now).getHours();
   return h<12?'morning':h<17?'midday':'evening';
 }
-const M={DAY,SCHEMA,PHASE,ACTIVE,MAX_PHOTO_LENGTH,empty,active,phase,parse,validate,createTray,previewTransition,confirmTransition,
+const M={DAY,SCHEMA,PHASE,ACTIVE,MAX_PHOTO_LENGTH,SPROUT_TYPES,empty,active,phase,parse,validate,createTray,previewTransition,confirmTransition,
+  sproutBatches,saveSproutBatch,
   saveHarvest,correctEvent,addNote,saveWeightSetup,addWeightCheck,importBackup,projection,previousStage,digest,agenda,notes,effectiveHistory,localInstant,localInput,timeOptions,zoneAt,
   formatTime,dayKey,dayDelta,startOfWeek,weekDay,bandText,eventLabel,daypart};
 if (typeof module==='object') module.exports=M; else root.GrowPlannerModel=M;

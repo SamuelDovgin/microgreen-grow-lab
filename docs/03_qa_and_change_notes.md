@@ -174,3 +174,9 @@ When a crop has no separate blackout schedule, Grow Planner offers an inspection
 ## November 29, 2026 — 7,000 g nutrient-water default
 
 Changed the opening and reset batch from 2,000 g to 7,000 g starting water at the user's request for their 2-gallon bucket. The current 1.50 g/L coir trial stays selected, giving 10.50 g MaxiGro. Updated the hub card, non-JavaScript weighing card, slider, OceanSolution volume comparison and research guide. The existing 2,000 g quick preset retains the former batch; no saved tray or history schema changes. Regression checks cover opening/reset/slider/export consistency and preserve the earlier batch comparisons.
+
+## Bowl-and-colander bean sprouts · December 5, 2026
+
+The shared soybean and mung bean card introduces a water-only method with a stainless steel catch bowl, a colander, a dark towel, and at least three daily rinses. The small first trials use 50 g dry mung beans and 45–50 g dry soybeans, with soak times from colander references and amounts drawn from small-batch recipes. The card links to those methods and the larger video demonstrations. [Mung bean batch](https://charwok.com/homegrown-mung-bean-sprouts/), [mung bean colander method](https://www.gardensbythebay.com.sg/en/learn-with-us/explore-resources/articles/speedy-sprouts.html), [soybean batch](https://ozsprout.com.au/products/soybean-sprouting-seeds), [soybean colander method](https://sydneysprouts.com.au/products/soybean-sprouting-seeds-korean-style-kongnamul)
+
+The sprout diary at the bottom of Grow Planner records the bean type, soak start, optional finish date, and notes. Planner backups include the diary as an optional collection, so earlier tray backups still open.
