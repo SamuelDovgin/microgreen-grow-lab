@@ -68,13 +68,17 @@ function setHTML(target, html) {
 }
 const button=(text,action,attrs='',classes='')=>`<button type="button" class="pl-button ${classes}" data-action="${action}" ${attrs}>${text}</button>`;
 const trayAttrs=(c,location)=>`data-tray="${esc(c.id)}" data-focus-key="${esc(location+'-'+c.id)}"`;
+function elapsedDayLabel(elapsedDays, hasElapsed=elapsedDays>0) {
+  const days=Math.round(elapsedDays*10)/10;
+  return hasElapsed&&days===0?'&lt;0.1 days':`${days} ${days===1?'day':'days'}`;
+}
 function stageTiming(prior, stage, boardTray=null) {
   if (!prior) return '';
   const {name,start,end,hours}=prior;
   const rounded=Math.round(hours*10)/10;
   const duration=hours>0&&rounded===0?'&lt;0.1 hours':`${rounded} ${rounded===1?'hour':'hours'}`;
   const label=boardTray?'Last grow':{germination:'Last germination',blackout:'Last blackout',lights:'Last time under lights'}[stage];
-  return `<details class="stage-timing"><summary${boardTray?' '+trayAttrs(boardTray,'timing-board'):''}>${label} · ${duration}</summary>
+  return `<details class="stage-timing"><summary${boardTray?' '+trayAttrs(boardTray,'timing-board'):''}>${label} · ${duration} (${elapsedDayLabel(hours/24)})</summary>
     <div class="stage-timing-facts"><p><strong>${esc(name)}</strong></p>
     <p>${M.eventLabel(start.toPhase)} ${timestamp(start.occurredAt)}.</p>
     <p>${M.eventLabel(end.toPhase)} ${timestamp(end.occurredAt)}.</p></div></details>`;
@@ -391,8 +395,7 @@ function openTray(c,origin=null,backFocus=null) {
   const p=M.projection(c,now(),guidance), live=M.ACTIVE.includes(p.current), decision=p.germinationDecision;
   const elapsedDays=Math.max(0,p.age);
   const hours=Math.round(elapsedDays*240)/10;
-  const days=Math.round(elapsedDays*10)/10;
-  const dayLabel=hours>0&&days===0?'&lt;0.1 days':`${days} ${days===1?'day':'days'}`;
+  const dayLabel=elapsedDayLabel(elapsedDays,hours>0);
   const move=(label,dest,primary=false)=>button(label,'transition',`data-to="${dest}"`,primary?'pl-primary':'');
   const preferBlackout=decision?.nextStep==='blackout-recommended';
   const lights=move('Move to lights','lights',!preferBlackout);
