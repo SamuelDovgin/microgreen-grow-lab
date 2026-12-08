@@ -73,8 +73,9 @@
     "grow-planner-model.js": "e37e98524fb5efd4f8eae88afb6acda1b8809286cca1f30bc56c42045489db91",
     "grow-planner-store.js": "83a9ef88fb6e45ec0ba4c5c721e103ef2c537ccdd02c80faf921aab999ebda49",
     "grow-planner.css": "114fe7370da34caa3473b59e6fa8e77d511b1144edeee4cc0a736aef04eff33d",
-    "grow-planner.html": "294f731f3c455e657f7e043d22b35a5be49ad9c6570dbb4232bca17d7d527a09",
-    "grow-planner.js": "ad8ada5eb656922440c9441e387b3d65431e8151c10b8fb557ad8bcf9acf97c7",
+    "grow-planner.html": "dcea57c9cad581c2abfc56e486db8f672a15ecfa8f64fe222866ce6f5f159da0",
+    "grow-planner.js": "1954c5309a73f29d9b7b856361e46792b3866cadee36b03cfbbaa5aec3196521",
+    "grow-stage-guides.js": "94997742086c699d3de717d2270490c78e3f00636f5cef2372e9eef7385599e4",
     "growing-tips-source-log.html": "cd1676251bb6bb3c6e9888a865ad1e072d59b2f49f760c7fa7ab3f8eae8780c7",
     "growing-tips.css": "07a58d42327f41fef06db514d42e886bae8acd5cbb8ced25d23bae89a05f4910",
     "growing-tips.html": "3aaca2939390410c9f632ca051d356aa1b3c6ecec05e0aab1496e634af6379c5",
@@ -158,5 +159,5 @@
     "tray-weight.js": "8a399b2f24424e1b6d559bbe0c810bee2433b6b24c80972f35979da2f9c969ab"
   },
   "publisher": "grow-lab",
-  "source_commit": "ffdc352683947685af80d96819d8906fcecfac00"
+  "source_commit": "8078e7d012d8039edb2e40980258909a18f2eeca"
 }

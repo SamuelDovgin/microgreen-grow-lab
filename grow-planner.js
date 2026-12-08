@@ -378,14 +378,27 @@ function stageHeights(p) {
     ${p.stageHeights.map(h=>`<dt>${esc({sow:'Sowing',germination:'End of germination',blackout:'End of optional blackout',lights:'Under lights → harvest'}[h.phase])}</dt><dd><strong>About ${esc(h.height)}.</strong> ${esc(h.basis)}</dd>`).join('')}
     </dl><p class="pl-help">Shoot height above the medium, not above the tray rim. Ranges guide inspection; leaf stage, rooting and stem strength decide readiness.</p></details>`;
 }
+function visualGuide(c) {
+  const retired = window.CropData.retiredCropIds;
+  const cropId = Object.hasOwn(retired, c.cropId) ? retired[c.cropId].cropId : c.cropId;
+  const {links, hasExampleDays} = window.GrowStageGuides.forCrop(cropId);
+  return `<section class="dialog-section" aria-labelledby="visual-guide-heading">
+    <h3 id="visual-guide-heading">Visual growing guide</h3>
+    ${hasExampleDays ? '<p class="pl-help">Days shown are examples from sowing. Compare with your tray’s check dates.</p>' : ''}
+    <div class="guide-links">${links.map(([label, url]) =>
+      `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`).join('')}</div>
+  </section>`;
+}
 function harvestDetail(p) {
   if (!M.ACTIVE.includes(p.current)) return '';
   if (p.current==='blackout' && !p.window) return '<p>Record the move to lights to start the harvest estimate.</p>';
   if (!p.harvest) return '<p>Harvest estimate unavailable for this method or stage path.</p>';
-  const condition=p.current==='lights'?'.':p.harvestMethod.sowDays
-    ? ' from sowing. This estimate updates when you record the move to lights.'
-    : ' if moved to light near the estimated window.';
-  return `<p><strong>Estimated harvest check: ${esc(estimateDates(p.harvest))}</strong>${condition} <span class="pl-help">Method: ${esc(p.harvestMethod.label)} (${esc(p.harvestMethod.source)}).</span></p>`;
+  const [firstDay,lastDay]=p.harvest.map(at=>M.dayDelta(at,p.started));
+  const days=firstDay===lastDay ? `day ${firstDay}` : `days ${firstDay}–${lastDay}`;
+  const condition=p.current==='lights'?'':p.harvestMethod.sowDays
+    ? ' This estimate updates when you record the move to lights.'
+    : ' This assumes you move to lights near the suggested window.';
+  return `<p><strong>Estimated harvest check: ${esc(estimateDates(p.harvest))}</strong> (${days} from sowing).${condition} <span class="pl-help">Method: ${esc(p.harvestMethod.label)} (${esc(p.harvestMethod.source)}).</span></p>`;
 }
 function chronology(c,p) {
   const rows=[];
@@ -444,6 +457,7 @@ function openTray(c,origin=null,backFocus=null) {
       <p>Germination started ${timestamp(p.started)}.</p>
       ${live?`<p><strong>Day ${p.day}</strong> · ${hours} ${hours===1?'hour':'hours'} (${dayLabel}) since ${p.current==='germination'?'sowing':p.current==='blackout'?'starting blackout':'moving to light'}.</p>`:''}
     </section>
+    ${visualGuide(c)}
     ${decision?`<section class="dialog-section">${germinationGuide(decision)}${timing}${heightGuide(p.height)}${actions}</section>`:actions}
     ${live?`<section class="dialog-section">
     ${decision?'':`<h3>What to look for</h3><p>${esc(currentWindow(p))}</p>${timing}${heightGuide(p.height)}${cuesList(p.cues)}`}
