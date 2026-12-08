@@ -9,6 +9,15 @@ const MAX_PHOTO_LENGTH = 80*1024;
 const PHASE = {germination:'Germination', blackout:'Optional Blackout', lights:'Under Lights', harvested:'Harvested', ended:'Ended'};
 const ACTIVE = ['germination','blackout','lights'];
 const SPROUT_TYPES = Object.freeze({mung:'Mung bean',soybean:'Soybean'});
+const HOUR = 3600000;
+// Timing follows the bowl, colander and towel method in crops.html#bean-sprouts.
+const sproutMethods = {
+  mung:{soakHours:[12,12],harvestDays:[3,6],afterDrain:false,
+    harvestCue:'firm, pale sprouts at the length you like'},
+  soybean:{soakHours:[4,6],harvestDays:[4,6],afterDrain:true,
+    harvestCue:'firm white shoots with yellow bean heads at the length you like'}
+};
+const sproutRinse = 'Rinse and drain well at least 3 times daily.';
 const kindFor = {germination:'germination_started', blackout:'blackout_started', lights:'lights_started', harvested:'harvested', ended:'ended'};
 const dateText = new Intl.DateTimeFormat('en-CA', {year:'numeric', month:'2-digit', day:'2-digit'});
 const fmtLong = new Intl.DateTimeFormat('en-US', {dateStyle:'medium', timeStyle:'short'});
@@ -221,6 +230,11 @@ function validateSproutBatch(batch) {
     requireThat(typeof batch.finishedOn==='string' && dateAt(batch.finishedOn,0),'Enter a valid finish date.');
     requireThat(batch.finishedOn>=batch.startedOn,'The finish date must be on or after the soak start date.');
   }
+  for (const [at,on,label] of [[batch.startedAt,batch.startedOn,'soak start'],[batch.finishedAt,batch.finishedOn,'finish']]) {
+    requireThat(at===undefined || isInstant(at) && at.slice(0,10)===on,`Enter a valid ${label} time and date.`);
+  }
+  requireThat(!batch.startedAt || !batch.finishedAt || time(batch.finishedAt)>=time(batch.startedAt),
+    'The finish time must be on or after the soak start time.');
   requireThat(batch.note===null || text(batch.note,1500),'Enter a sprout note up to 1,500 characters.');
 }
 function validate(doc) {
@@ -307,17 +321,60 @@ function nextDoc(doc, cycles, batches=sproutBatches(doc)) {
   if (batches.length) next.sproutBatches=batches;
   return validate(next);
 }
+function sproutInstant(date, clock, previous) {
+  const local=`${date}T${clock}`;
+  if (previous?.slice(0,16)===local) return previous;
+  const instant=localInstant(local);
+  const offset=-new Date(instant).getTimezoneOffset(), minutes=Math.abs(offset);
+  const zone=[Math.floor(minutes/60),minutes%60].map(n=>String(n).padStart(2,'0')).join(':');
+  return `${local}:00${offset<0?'-':'+'}${zone}`;
+}
 function saveSproutBatch(doc, input, {now,id}) {
   const batches=sproutBatches(doc), existing=input.batchId?batches.find(batch=>batch.id===input.batchId):null;
   requireThat(!input.batchId || existing,'This sprout batch is no longer available.');
   const batch={id:existing?.id ?? id(),beanType:input.beanType,startedOn:input.startedOn,
     finishedOn:input.finishedOn || null,note:input.note?.trim() || null};
+  const startTime=input.startTime ?? (existing?.startedOn===batch.startedOn?existing?.startedAt?.slice(11,16):null);
+  const finishTime=input.finishTime ?? (existing?.finishedOn===batch.finishedOn?existing?.finishedAt?.slice(11,16):null);
+  if (startTime) batch.startedAt=sproutInstant(batch.startedOn,startTime,existing?.startedAt);
+  if (finishTime) {
+    requireThat(batch.finishedOn,'Enter a finish date to save the finish time.');
+    batch.finishedAt=sproutInstant(batch.finishedOn,finishTime,existing?.finishedAt);
+  }
   validateSproutBatch(batch);
   const today=dayKey(now);
   requireThat(batch.startedOn<=today && (!batch.finishedOn || batch.finishedOn<=today),'Use actual dates through today.');
-  if (existing && Object.keys(batch).every(key=>batch[key]===existing[key])) return doc;
+  requireThat([batch.startedAt,batch.finishedAt].every(at=>!at || time(at)<=now),'Use actual times through now.');
+  if (existing && Object.keys(batch).length===Object.keys(existing).length &&
+      Object.keys(batch).every(key=>batch[key]===existing[key])) return doc;
   const updated=existing?batches.map(row=>row===existing?batch:row):[...batches,batch];
   return nextDoc(doc,doc.cycles,updated);
+}
+function sproutProjection(batch, now) {
+  const endOn=batch.finishedOn || dayKey(now);
+  const days=Math.max(0,(time(endOn)-time(batch.startedOn))/DAY);
+  const end=batch.finishedOn?batch.finishedAt:now;
+  const elapsed=batch.startedAt && end!=null?Math.max(0,time(end)-time(batch.startedAt)):null;
+  if (batch.finishedOn) return {days,elapsed};
+
+  const {soakHours,harvestDays,afterDrain,harvestCue}=sproutMethods[batch.beanType];
+  const window=harvestDays.map((d,i)=>batch.startedAt?
+    dayKey(time(batch.startedAt)+d*DAY+(afterDrain?soakHours[i]*HOUR:0)):dateAt(batch.startedOn,d));
+  const harvestBasis=`About ${bandText(harvestDays)} ${afterDrain?'after draining':'from the first soak'}.`;
+  const forecast={days,elapsed,window,harvestBasis};
+  const age=elapsed==null?days:elapsed/DAY;
+  if (endOn>=window[0]) return {...forecast,status:endOn>window[1]?'Past estimated window':'Check for harvest',
+    cue:`Look for ${harvestCue}.`,next:'If harvesting, rinse, drain, and cook thoroughly.'};
+  if (age<1 && (elapsed==null || elapsed<soakHours[1]*HOUR)) {
+    const hours=soakHours[0]===soakHours[1]?soakHours[0]:soakHours.join('–');
+    return {...forecast,status:elapsed==null?'Soak or first drain':'Soak check',
+      cue:'Look for swollen beans and loosening skins.',
+      next:`After about ${hours} hours of soaking, rinse, drain, and cover the colander.`};
+  }
+  if (age<2) return {...forecast,status:'Early sprouting',
+    cue:'Look for split skins and tiny white root tips.',next:sproutRinse};
+  return {...forecast,status:'Sprouts lengthening',
+    cue:`At harvest, look for ${harvestCue}.`,next:sproutRinse};
 }
 function createTray(doc, input, {now,id,guidance}) {
   const crop = findCrop(input.cropId);
@@ -511,7 +568,7 @@ function daypart(now) {
   return h<12?'morning':h<17?'midday':'evening';
 }
 const M={DAY,SCHEMA,PHASE,ACTIVE,MAX_PHOTO_LENGTH,SPROUT_TYPES,empty,active,phase,parse,validate,createTray,previewTransition,confirmTransition,
-  sproutBatches,saveSproutBatch,
+  sproutBatches,saveSproutBatch,sproutProjection,
   saveHarvest,correctEvent,addNote,saveWeightSetup,addWeightCheck,importBackup,projection,previousStage,digest,agenda,notes,effectiveHistory,localInstant,localInput,timeOptions,zoneAt,
   formatTime,dayKey,dayDelta,startOfWeek,weekDay,bandText,eventLabel,daypart};
 if (typeof module==='object') module.exports=M; else root.GrowPlannerModel=M;

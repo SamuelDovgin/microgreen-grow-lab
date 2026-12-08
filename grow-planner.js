@@ -13,6 +13,7 @@ const store=S.open({
 const dateLong=new Intl.DateTimeFormat('en-US',{weekday:'long',month:'long',day:'numeric'});
 const dateShort=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric'});
 const diaryDate=new Intl.DateTimeFormat('en-US',{dateStyle:'medium'});
+const diaryClock=new Intl.DateTimeFormat('en-US',{timeStyle:'short',timeZone:'UTC'});
 const agendaDate=new Intl.DateTimeFormat('en-US',{weekday:'short',month:'short',day:'numeric'});
 const hour=new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit'});
 const dateOnly=key=>new Date(key+'T12:00');
@@ -159,15 +160,38 @@ function renderHistory(doc) {
     .sort((a,b)=>Date.parse(b.e.occurredAt)-Date.parse(a.e.occurredAt));
   setHTML(el('history'),rows.length?`<div class="past-list">${rows.map(({c,e})=>`<button type="button" class="past-grow" data-action="open" ${trayAttrs(c,'history')}><strong>${esc(c.name)}</strong><span>${M.PHASE[e.toPhase]}</span>${harvestWeight(c)?`<span>${harvestWeight(c)}</span>`:''}<small>${timestamp(e.occurredAt)}</small></button>`).join('')}</div>`:'<div class="lane-empty">Harvested and ended trays will appear here with their complete history.</div>');
 }
-function renderSprouts(doc) {
-  const batches=[...M.sproutBatches(doc)].sort((a,b)=>Number(!!a.finishedOn)-Number(!!b.finishedOn) ||
-    (b.finishedOn || b.startedOn).localeCompare(a.finishedOn || a.startedOn));
-  const date=key=>`<time datetime="${key}">${diaryDate.format(dateOnly(key))}</time>`;
-  setHTML(el('sprout-batches'),batches.length?`<ul class="sprout-batches">${batches.map(batch=>{
-    const name=M.SPROUT_TYPES[batch.beanType], label=`${name} batch started ${diaryDate.format(dateOnly(batch.startedOn))}`;
+const sproutCardId=id=>'sprout-batch-'+id;
+function sproutDate(date, at) {
+  const clock=at?` at ${diaryClock.format(new Date(at.slice(0,16)+'Z'))}`:'';
+  return `<time datetime="${esc(at || date)}">${diaryDate.format(dateOnly(date))}${clock}</time>`;
+}
+function sproutAge({days,elapsed}) {
+  if (elapsed===null) return `${days} calendar ${days===1?'day':'days'}`;
+  const minutes=Math.floor(elapsed/60000);
+  if (minutes===0) return 'Under 1 min';
+  if (minutes<60) return `${minutes} min`;
+  const hours=Math.floor(minutes/60);
+  if (hours<24) return `${hours} h${minutes%60?` ${minutes%60} min`:''}`;
+  const fullDays=Math.floor(hours/24);
+  return `${fullDays} ${fullDays===1?'day':'days'}${hours%24?` ${hours%24} h`:''}`;
+}
+const sproutWindow=p=>diaryDate.formatRange(...p.window.map(dateOnly));
+function sproutRows(doc, instant) {
+  return [...M.sproutBatches(doc)].sort((a,b)=>Number(!!a.finishedOn)-Number(!!b.finishedOn) ||
+    (b.finishedOn || b.startedOn).localeCompare(a.finishedOn || a.startedOn))
+    .map(batch=>({batch,p:M.sproutProjection(batch,instant),name:M.SPROUT_TYPES[batch.beanType]}));
+}
+function renderSprouts(rows) {
+  setHTML(el('sprout-batches'),rows.length?`<ul class="sprout-batches">${rows.map(({batch,p,name})=>{
+    const label=`${name} batch started ${diaryDate.format(dateOnly(batch.startedOn))}`;
     const attrs=action=>`data-sprout="${esc(batch.id)}" data-focus-key="${esc(action+'-'+batch.id)}" aria-label="${esc(action+' '+label)}"`;
-    return `<li class="sprout-batch"><div><h3>${name}</h3><p>Soak started ${date(batch.startedOn)} ·
-      ${batch.finishedOn?`Finished ${date(batch.finishedOn)}`:'In progress'}</p>
+    const target=esc(sproutCardId(batch.id));
+    return `<li class="sprout-batch" id="${target}" data-focus-key="${target}" tabindex="-1"><div><h3>${name}</h3>
+      <p>Soak started ${sproutDate(batch.startedOn,batch.startedAt)} ·
+      ${batch.finishedOn?`Finished ${sproutDate(batch.finishedOn,batch.finishedAt)}`:'In progress'}</p>
+      <p><strong>${sproutAge(p)}</strong> ${batch.finishedOn?'from soak to finish':'since first soak'}</p>
+      ${p.window?`<p><strong>Estimated harvest ${sproutWindow(p)}</strong> · ${p.harvestBasis}</p>
+      <p><strong>${p.status}.</strong> ${p.cue} ${p.next}</p>`:''}
       ${batch.note?`<p class="note-text">${esc(batch.note)}</p>`:''}</div>
       <div class="pl-actions">${batch.finishedOn?'':button('Finish batch','sprout-finish',attrs('Finish'))}
       ${button('Edit batch','sprout-edit',attrs('Edit'),'pl-quiet')}</div></li>`;
@@ -176,13 +200,18 @@ function renderSprouts(doc) {
 function render() {
   if (dragId) return;
   const doc=store.current(), instant=now(), rows=M.digest(doc,instant), count=M.active(doc).length;
+  const sprouts=sproutRows(doc,instant), activeSprouts=sprouts.filter(({batch})=>!batch.finishedOn);
   el('daypart').textContent='Good '+M.daypart(instant);
   el('outlook-date').dateTime=M.dayKey(instant);
   el('outlook-date').textContent=dateLong.format(instant);
-  setHTML(el('digest'),rows.length?`<ul class="digest-items">${rows.map(({c,p})=>`<li><button type="button" data-action="open" ${trayAttrs(c,'digest')}>
+  setHTML(el('digest'),rows.length || activeSprouts.length?`<ul class="digest-items">${rows.map(({c,p})=>`<li><button type="button" data-action="open" ${trayAttrs(c,'digest')}>
     <strong>${esc(c.name)} · ${esc(flag(p))}</strong><span>${p.estimated?'Approx. ':''}${p.stageLabel} · Day ${p.day}. ${p.status==='tomorrow'?'First suggested check may be tomorrow.':esc(p.cues[0] || 'Inspect the tray before changing stages.')}</span>
+  </button></li>`).join('')}${activeSprouts.map(({batch,p,name})=>`<li><button type="button" data-action="sprout-open"
+    data-sprout="${esc(batch.id)}" data-focus-key="${esc('digest-sprout-'+batch.id)}">
+    <strong>${name} sprouts · ${p.status}</strong>
+    <span>${sproutAge(p)} since first soak · Est. harvest ${sproutWindow(p)}</span><span>${p.cue} ${p.next}</span>
   </button></li>`).join('')}</ul>`:
-    `<p>${count?'No important stage changes suggested right now. Open a tray to see its timing and notes.':'No trays to check yet. Add one with its actual start time, even if you sowed it days ago.'}</p>`);
+    `<p>${count?'No important stage changes suggested right now. Open a tray to see its timing and notes.':'No active trays or sprout batches to check yet.'}</p>`);
   el('active-count').textContent=`${count} active ${count===1?'tray':'trays'}`;
   for (const key of ['board','calendar','history']) {
     el(key).hidden=key!==view;
@@ -191,7 +220,7 @@ function render() {
   if (view==='board') renderBoard(doc,instant);
   if (view==='calendar') renderCalendar(doc,instant);
   if (view==='history') renderHistory(doc);
-  renderSprouts(doc);
+  renderSprouts(sprouts);
 }
 function chooseView(next) {
   if (next==='history') {
@@ -279,9 +308,13 @@ function editSprout(origin, batch, finishing=false) {
     ${Object.entries(M.SPROUT_TYPES).map(([value,label])=>timeOption(value,label,batch?.beanType)).join('')}</select></label>
     <div class="fields-two sprout-dates">
       <label>Soak start date <input type="date" name="startedOn" value="${batch?.startedOn ?? today}" max="${today}" required></label>
-      <label>Finish date <input type="date" name="finishedOn" value="${batch?.finishedOn ?? (finishing?today:'')}" max="${today}" ${finishing?'required':''}></label>
+      <label>Soak time (optional) <input type="time" name="startTime" value="${batch?.startedAt?.slice(11,16) ?? ''}"></label>
     </div>
-    <p class="pl-help">Use the day you first soaked the beans and the day you harvested or ended the batch. Leave the finish date blank while it’s growing.</p>
+    <div class="fields-two sprout-dates">
+      <label>Finish date <input type="date" name="finishedOn" value="${batch?.finishedOn ?? (finishing?today:'')}" max="${today}" ${finishing?'required':''}></label>
+      <label>Finish time (optional) <input type="time" name="finishTime" value="${batch?.finishedAt?.slice(11,16) ?? ''}"></label>
+    </div>
+    <p class="pl-help">Enter the local times if you know them. Leave the finish date and time blank while the batch is growing.</p>
     <label>Notes (optional) <textarea name="note" maxlength="1500" placeholder="For example, dry seed weight or how the batch turned out">${esc(batch?.note)}</textarea></label>
     ${formFooter(finishing?'Save finish date':'Save batch')}</form>`,{batchId:batch?.id},origin);
 }
@@ -555,7 +588,7 @@ async function submit(event) {
       weightSetup:d=>M.saveWeightSetup(d,{...input,setup:W.readSetup(data,find(state.trayId))},opts),
       weightCheck:d=>M.addWeightCheck(d,{...input,check:W.readCheck(data)},opts),
       sprout:d=>M.saveSproutBatch(d,{batchId:state.batchId,beanType:data.get('beanType'),startedOn:data.get('startedOn'),
-        finishedOn:data.get('finishedOn'),note},opts),
+        startTime:data.get('startTime'),finishedOn:data.get('finishedOn'),finishTime:data.get('finishTime'),note},opts),
       import:d=>M.importBackup(d,state.backup)
     };
     const before=store.current(), next=await store.commit(state.expected,updates[state.mode]);
@@ -614,6 +647,10 @@ document.addEventListener('click',event=>{
   const action=b.dataset.action, c=find(b.dataset.tray||change?.trayId);
   if (action==='add') startTray(b);
   if (action==='sprout-add') editSprout(b);
+  if (action==='sprout-open') {
+    const card=el(sproutCardId(b.dataset.sprout));
+    if (card) focus(card,false);
+  }
   if (action==='sprout-edit'||action==='sprout-finish') {
     const batch=findSprout(b.dataset.sprout);
     if (batch) editSprout(b,batch,action==='sprout-finish');
