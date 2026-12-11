@@ -1,6 +1,6 @@
 SEED DENSITY, WATER AND PROTOCOL RESEARCH — November 1, 2026
 
-Scope: original research, November calendar and rate updates, and the December 5 Red Garnet amaranth rate review. 55 crop/cultivar profiles, 11 botanical families, 17 functional groups and 8 experimental response curves. Source IDs D01–D72, P01–P02 and V01–V17. November 6 source-by-source review: source_docs/research_resource_log_2026-11-06.txt.
+Scope: original research, November calendar and rate updates, and December Red Garnet amaranth rate revisions. 55 crop/cultivar profiles, 11 botanical families, 17 functional groups and 8 experimental response curves. Source IDs D01–D72, P01–P02, U01–U05 and V01–V17. November 6 source-by-source review: source_docs/research_resource_log_2026-11-06.txt.
 
 Access method: primary web search/open plus direct public page requests, existing lawful PDFs/XML, creator metadata catalogs, and public English captions via yt-dlp. Browser UI observation was unavailable (Work browser use disabled). Caption research working copies remained temporary; only original paraphrases, metadata, timestamps and SHA-256 track checksums are distributed. Full caption retrieval is not full audiovisual review.
 
@@ -844,6 +844,16 @@ Used in: research synthesis; species catalogue; calculator evidence; model notes
 Supports / key record: The previous tray felt underseeded. The user chose to increase the dry-seed rate by 15% from 30.8 g to 35.42 g per nominal 1020 tray.
 Local preservation: data/seed-rate-history.json records the prior and revised amounts.
 Status: user-selected trial rate recorded on 2026-11-18.
+Limits: no actual sowing dates or yield measurements have been supplied for the new rates.
+
+[U05] Your Red Garnet amaranth seed-rate trial · December 11
+URL: seed-rate-notes.html#december-11-red-garnet-amaranth-trial
+Accessed: 2026-12-11
+Class: User-selected trial rate
+Used in: research synthesis; species catalogue; calculator evidence; model notes; caption notes as applicable.
+Supports / key record: The user chose to try 8.5 g dry seed per nominal 1020 tray. Harvest yield is unknown.
+Local preservation: data/seed-rate-history.json records the prior and revised amounts.
+Status: user-selected trial rate recorded on 2026-12-11.
 Limits: no actual sowing dates or yield measurements have been supplied for the new rates.
 
 [V01] On The Grow · Red Acre cabbage seed-to-harvest

@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-05",
+  "version": "2026-12-11",
   "retiredCropIds": {
     "pea-speckled": {
       "cropId": "pea-basic",
@@ -7668,9 +7668,9 @@
       "species": "Amaranthus tricolor",
       "family": "Amaranthaceae",
       "group": "amaranth",
-      "defaultGrams": 7.5,
+      "defaultGrams": 8.5,
       "referenceAreaIn2": 200,
-      "referenceAreaBasis": "Nominal 1020 comparison, 200 in²",
+      "referenceAreaBasis": "User-selected dry seed per nominal 1020 trial, 200 in²",
       "harvestDays": [
         17,
         18
@@ -7693,6 +7693,45 @@
       "confidence": "Published starting rate",
       "notes": "",
       "alternatives": [
+        {
+          "id": "next-trial",
+          "label": "Your next tray · 8.5 g",
+          "grams": 8.5,
+          "area": 200,
+          "harvest": [
+            17,
+            18
+          ],
+          "cover": [
+            2,
+            3
+          ],
+          "method": "light-stack",
+          "source": "U05",
+          "note": "8.5 g dry seed per nominal 1020. User chose a higher seed rate for this Red Garnet amaranth trial.",
+          "soakBasis": "Selected crop or group planning window; check the seed lot.",
+          "soak": [
+            0,
+            0
+          ],
+          "topdress": false,
+          "blackoutDays": 0,
+          "weightLb": 0,
+          "weightBasis": "Empty cover is the planner setting where the recipe gives no numeric load.",
+          "calendarSources": [
+            "U05",
+            "P01",
+            "D02",
+            "D16",
+            "D36",
+            "D41",
+            "D56",
+            "D71",
+            "D72"
+          ],
+          "substrateId": "peat",
+          "confidence": "User-selected starting trial"
+        },
         {
           "id": "comparison",
           "label": "Seed rate comparison · starting plan",
@@ -7869,7 +7908,7 @@
         "waterBasis": "Editorial family planning scenario. Use tray measurements to calibrate."
       },
       "provenance": {
-        "density": "P01",
+        "density": "U05: user-selected 8.5 g next-tray trial",
         "harvest": "D02; fractional source days rounded to adjacent integer checkpoints where needed",
         "coveredStage": "D04 when matching crop table exists; otherwise functional-group editorial window",
         "method": "Functional-group editorial default unless a named creator override is selected",
@@ -12426,6 +12465,15 @@
       "accessed": "2026-11-18",
       "local": null
     },
+    "U05": {
+      "id": "U05",
+      "title": "Your Red Garnet amaranth seed-rate trial · December 11",
+      "url": "seed-rate-notes.html#december-11-red-garnet-amaranth-trial",
+      "kind": "User-selected trial rate",
+      "note": "The user chose to try 8.5 g dry seed per nominal 1020 tray. Harvest yield is unknown.",
+      "accessed": "2026-12-11",
+      "local": null
+    },
     "V01": {
       "id": "V01",
       "title": "On The Grow · Red Acre cabbage seed-to-harvest",
@@ -15392,6 +15440,20 @@
         "source": "P01",
         "commit": null,
         "evidence": "Cultivar-specific trial references D71 and D72; local yield unknown"
+      },
+      {
+        "id": "2026-12-11-amaranth",
+        "cropId": "amaranth",
+        "changedAt": null,
+        "date": "2026-12-11",
+        "dateBasis": "User message date in America/Chicago; actual sowing date unknown",
+        "fromGrams": 7.5,
+        "toGrams": 8.5,
+        "referenceAreaIn2": 200,
+        "reason": "User chose a higher seed rate for this Red Garnet amaranth trial.",
+        "source": "U05",
+        "commit": null,
+        "evidence": "User trial choice; harvest yield unknown"
       }
     ]
   },

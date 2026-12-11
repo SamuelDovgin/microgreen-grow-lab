@@ -1,6 +1,6 @@
 # Your seed packets, rate history and next harvest
 
-*Updated December 5, 2026. [Open the crop planner](site/dist/crops.html) · [My grow log](site/dist/grow-log.html) · [Published rate history](data/seed-rate-history.json) · [Source notebook](source_docs/research_resource_log_2026-11-07.txt).*
+*Updated December 11, 2026. [Open the crop planner](site/dist/crops.html) · [My grow log](site/dist/grow-log.html) · [Published rate history](data/seed-rate-history.json) · [Source notebook](source_docs/research_resource_log_2026-11-07.txt).*
 
 The supplied photo identifies **True Leaf Market Waltham 29 broccoli (1 lb), organic Daikon Minowase radish (1 lb), Black Oil sunflower (5 lb), and organic Speckled pea (5 lb)**. The planner also shows your Red Garnet amaranth and mung beans from your previous grow. [U01 and U04 — user-provided seed details]
 
@@ -12,7 +12,7 @@ The supplied photo identifies **True Leaf Market Waltham 29 broccoli (1 lb), org
 | Daikon Minowase radish, organic | **35.42 g** | **No soak** | 15% more than the 30.8 g November 14 rate. The supplier’s 1 oz recipe remains selectable. |
 | Waltham 29 broccoli | **20 g** | **No soak** | Existing coir starter with an empty cover and no added paver. Supplier’s separate 1 oz recipe remains available. |
 | Speckled pea, organic | **225 g** | New coir trial selects **7 h** from the 6–8 h window. Old selects **6 h**. | The named supplier alternative uses 4–6 h cold soak, a dome and its own 5–8 oz mass range. |
-| Red Garnet amaranth | **7.5 g** | **No soak**. Surface-sow on moist coir and use an empty cover. | Check for rooted emergence around days 2–3, then move to lights. [Rate evidence](#december-5-red-garnet-amaranth-starting-rate) |
+| Red Garnet amaranth | **8.5 g** | **No soak**. Surface-sow on moist coir and use an empty cover. | Check for rooted emergence around days 2–3, then move to lights. [December 11 trial](#december-11-red-garnet-amaranth-trial) |
 | Mung beans | **153 g** | Existing 8–12 h window; selects **10 h** | 15% less than the 180 g choice recorded November 7. |
 
 All weights are **dry, before soaking**. The starter and supplier recipes can be compared using the planner’s recipe selector. [D37–D40; existing grower sources D31–D33 and seed comparison P01]
@@ -27,11 +27,15 @@ Start with **4 hours in cool potable water** for the 117 g shallow-coir tray. Th
 
 Reddit growers reported both a mold-free **4 h** tray and mold after a **4 h** soak. A grower using **6 h** reported good results with some batches of medium. These accounts leave the effect of soak duration on hull mold uncertain. The November 14 rinse-only coir recipe remains selectable under New as a comparison with the same seed weight and coir settings. [Mold-free 4 h report](https://www.reddit.com/r/microgreens/comments/1anv2op/black_oil_sunflower/) · [Mold after 4 h](https://www.reddit.com/r/microgreens/comments/1k40ck2/keep_having_mold_issues_with_sunflower/) · [6 h grower report](https://www.reddit.com/r/microgreens/comments/1cq7bn9/sunflower_just_remove_the_cover_after_blackout/)
 
+### December 11 Red Garnet amaranth trial
+
+Your trial uses **8.5 g dry seed per nominal 1020 tray (200 in²)**, or **4.25 g per 100 in²**. Harvest yield is pending. The card’s dated selector includes the earlier **7.5 g** and **10 g** rates.
+
 ### December 5 Red Garnet amaranth starting rate
 
-Start with **7.5 g dry seed per nominal 1020 tray (200 in²)**, or **3.75 g per 100 in²**. Johnny’s used 7.5 g in its Garnet Red cultivar trial and reached first-true-leaf harvest around day 17. Di Gioia et al. sowed 7.5 seeds/cm² with a measured seed weight of 0.779 g per 1,000 seeds. That scales to about 7.54 g per 200 in², with harvest on day 18 on growing mats. Home Microgreens recommends 5.9 g for its Red Garnet seed. The best density for your seed lot and coir still needs a tray trial. [Johnny’s cultivar trial recommendation](https://www.johnnyseeds.com/vegetables/microgreens/microgreen-vegetables/amaranth-garnet-red-organic-microgreen-seed-2247MG.html) · [Di Gioia et al., Table 1](https://www.frontiersin.org/journals/plant-science/articles/10.3389/fpls.2023.1220691/full) · [Home Microgreens](https://homemicrogreens.com/product/red-garnet-amaranth-seed/)
+The December 5 planner rate was **7.5 g dry seed per nominal 1020 tray (200 in²)**, or **3.75 g per 100 in²**. Johnny’s used 7.5 g in its Garnet Red cultivar trial and reached first-true-leaf harvest around day 17. Di Gioia et al. sowed 7.5 seeds/cm² with a measured seed weight of 0.779 g per 1,000 seeds. That scales to about 7.54 g per 200 in², with harvest on day 18 on growing mats. Home Microgreens recommends 5.9 g for its Red Garnet seed. The best density for your seed lot and coir still needs a tray trial. [Johnny’s cultivar trial recommendation](https://www.johnnyseeds.com/vegetables/microgreens/microgreen-vegetables/amaranth-garnet-red-organic-microgreen-seed-2247MG.html) · [Di Gioia et al., Table 1](https://www.frontiersin.org/journals/plant-science/articles/10.3389/fpls.2023.1220691/full) · [Home Microgreens](https://homemicrogreens.com/product/red-garnet-amaranth-seed/)
 
-Scatter the fine seed evenly and mist gently if the surface needs moisture. Move to lights once fine roots grip the coir and seedlings stand upright across most of the tray. Check for the first true leaf around days 17–18. The card’s dated selector includes the previous **10 g** rate.
+Scatter the fine seed evenly and mist gently if the surface needs moisture. Move to lights once fine roots grip the coir and seedlings stand upright across most of the tray. Check for the first true leaf around days 17–18.
 
 ## Dated seed-rate choices
 

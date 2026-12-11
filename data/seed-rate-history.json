@@ -1557,6 +1557,20 @@
       "source": "P01",
       "commit": null,
       "evidence": "Cultivar-specific trial references D71 and D72; local yield unknown"
+    },
+    {
+      "id": "2026-12-11-amaranth",
+      "cropId": "amaranth",
+      "changedAt": null,
+      "date": "2026-12-11",
+      "dateBasis": "User message date in America/Chicago; actual sowing date unknown",
+      "fromGrams": 7.5,
+      "toGrams": 8.5,
+      "referenceAreaIn2": 200,
+      "reason": "User chose a higher seed rate for this Red Garnet amaranth trial.",
+      "source": "U05",
+      "commit": null,
+      "evidence": "User trial choice; harvest yield unknown"
     }
   ]
 }

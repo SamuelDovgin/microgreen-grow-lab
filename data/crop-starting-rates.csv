@@ -36,7 +36,7 @@ parsley,Parsley,Petroselinum crispum,Apiaceae,apiaceae,17.5,200,24–24,P01,Star
 celery,Celery,Apium graveolens,Apiaceae,apiaceae,4.0,200,24–24,P01,Starting amount from supplied comparison
 beet,Beet · Bull’s Blood,Beta vulgaris (beet group),Amaranthaceae,seedball,30.4,200,17–17,P01,Starting amount from supplied comparison
 chard,Chard · Bright Lights,Beta vulgaris (cicla group),Amaranthaceae,seedball,34.0,200,16–17,P01,Starting amount from supplied comparison
-amaranth,Red Garnet amaranth,Amaranthus tricolor,Amaranthaceae,amaranth,7.5,200,17–18,P01,Starting amount from supplied comparison
+amaranth,Red Garnet amaranth,Amaranthus tricolor,Amaranthaceae,amaranth,8.5,200,17–18,U05,User-selected starting trial
 pea-basic,Pea · field / basic,Pisum sativum,Fabaceae,pea,225.0,200,8–10,P01,Starting amount from supplied comparison
 pea-tendril,Pea · tendril,Pisum sativum,Fabaceae,pea,300,200,11–11,D05,Published starting rate
 sunflower,Sunflower · black oil,Helianthus annuus,Asteraceae,sunflower,117,200,9–9,U02,User-selected starting trial
