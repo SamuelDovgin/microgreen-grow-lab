@@ -19,7 +19,7 @@
     "crop-source-log.html": "7fc1658b7e4c468962fbad8a33e63eb3f1e057fdfef55f57e3724b6a452124a6",
     "crop-video-notes.html": "5bb5601d29ec368fb89745019781795f11ffd3ceabd5c9c9752834b29b2f97ea",
     "crops.css": "c2d094c39c9210ab6b227e8f4a78a75fa3a12593dfab8782a650e009b0867080",
-    "crops.html": "2265506cc725137d0e8d73ba31907b10c84eafd43700788f733c183d70bd400b",
+    "crops.html": "c13c3ae096c9b32716866185ee88d685a74330419b49180720dc6b67fc41ec88",
     "crops.js": "d83d1ca0f1ad6141ca9b1433b6b1bb436f258f4463a4e9f6df3f2fbf1caafda8",
     "data/crop-protocols.json": "c60425fc873576bea0013b3e8833902cbc25f1e55168fde89a3155819fc66dd2",
     "data/crop-qa-report.json": "9378aa295002407eae29bc82cf7c30cbd97a7172c691880f137fb8b9e1f72dcc",
@@ -159,5 +159,5 @@
     "tray-weight.js": "8a399b2f24424e1b6d559bbe0c810bee2433b6b24c80972f35979da2f9c969ab"
   },
   "publisher": "grow-lab",
-  "source_commit": "678d73a79af9d52b7d96b925136280c880db39a4"
+  "source_commit": "529b4791257a16c882d19dd5fdcd46c6167c70bb"
 }
