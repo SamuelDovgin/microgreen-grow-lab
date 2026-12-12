@@ -182,3 +182,9 @@ The shared soybean and mung bean card introduces a water-only method with a stai
 The sprout diary at the bottom of Grow Planner records the bean type, soak start, optional finish date, and notes. Planner backups include the diary as an optional collection, so earlier tray backups still open.
 
 On December 5 the grower reported starting a soybean sprout batch with 150 g dry seed. The card now shows 150 g as their batch amount and retains the first 45–50 g suggestion with the smaller-batch recipe links.
+
+## Grow Planner timing and blackout · December 12, 2026
+
+The grower uses a loose-cover blackout on every microgreen tray. Grow Planner previously offered both **Begin blackout** and **Move to lights** during germination. The new sequence is **Germination → Blackout → Under lights** for every tray crop. Past direct-to-lights events, crop snapshots, and backups retain their original records.
+
+**Timing history & why** reads actual stage changes in the current browser, including corrected times and restored backups. It shows each stage’s count, observed range, and median for the same crop. With three or more comparable durations for a stage, the planner uses the middle half as the inspection window. With fewer, it uses the crop guide or a 12–24 hour starter inspection window for blackout when the crop guide has no duration. The earlier end is a readiness check. Use the later end if the tray still needs time and the shoots remain upright. Historical direct-light rows and same-time entries are visible for context. Forecasts use positive durations from the blackout path.

@@ -79,9 +79,7 @@
 .stage-timing summary:hover { text-decoration:underline; }
 .stage-timing-facts { padding-bottom:8px; color:var(--pl-muted); font-size:13px; }
 .stage-timing-facts p+p { margin-top:4px; }
-.tray-card .stage-timing { padding-inline:8px; border-inline:1px solid #c8d1c3; border-bottom:1px solid #c8d1c3; background:var(--pl-white); }
-.tray-card .stage-timing summary,.tray-card .stage-timing-facts { font-size:12px; }
-.tray-card .stage-timing summary:focus-visible { outline-offset:0; }
+.stage-timing-facts p:has(> strong) { margin-top:10px; }
 .tray-weight-button.pl-button { width:100%; justify-content:space-between; padding:7px 8px; border-radius:0 0 10px 10px;
   border:1px solid #c8d1c3; border-top:0; color:var(--pl-green); text-align:left; background:#f5f8ef; }
 .tray-weight-button.pl-button:hover { background:#e8f0e4; }

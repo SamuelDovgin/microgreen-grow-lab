@@ -21,7 +21,7 @@ const dragMedia=window.matchMedia('(hover: hover) and (pointer: fine)');
 const labels={past:'Past typical window',check:'Inspect today',tomorrow:'Possibly tomorrow',early:'Growing',none:'Timing unavailable'};
 const laneCopy={
   germination:{icon:'◉',sub:'Covered establishment',empty:'New trays start here.',hint:'Add a tray to record germination.'},
-  blackout:{icon:'◒',sub:'Loose cover · optional for every crop',empty:'No trays in blackout.',hint:'A separate, optional stretch stage.'},
+  blackout:{icon:'◒',sub:'Loose cover · no added weight',empty:'No trays in blackout.',hint:'Next after germination.'},
   lights:{icon:'☼',sub:'Lit growth & harvest checks',empty:'No trays under lights.',hint:'Confirm when you move a tray to light.'}
 };
 let view='board', lastLiveView='board', weekOffset=0, weekAnchor=M.startOfWeek(now()), dragId=null, guidance=null, guidanceError='';
@@ -41,7 +41,7 @@ const estimateDates=window=>{
   return text[0]===text[1]?text[0]:text.join(' – ');
 };
 const currentWindow=p=>p.window?`${p.stageLabel}: ${p.estimated?'about ':''}${M.bandText(p.days)} after ${p.current==='lights'?'moving to light':p.current==='blackout'?'starting blackout':'sowing'} (${estimateDates(p.window)}).`:
-  p.current==='blackout'?'Use shoot condition to decide when to move to lights.':guideText;
+  guideText;
 function status(message) { el('live-status').textContent=message; }
 function showError(message='') {
   const box=el('planner-error');
@@ -73,16 +73,28 @@ function elapsedDayLabel(elapsedDays, hasElapsed=elapsedDays>0) {
   const days=Math.round(elapsedDays*10)/10;
   return hasElapsed&&days===0?'&lt;0.1 days':`${days} ${days===1?'day':'days'}`;
 }
-function stageTiming(prior, stage, boardTray=null) {
-  if (!prior) return '';
-  const {name,start,end,hours}=prior;
-  const rounded=Math.round(hours*10)/10;
-  const duration=hours>0&&rounded===0?'&lt;0.1 hours':`${rounded} ${rounded===1?'hour':'hours'}`;
-  const label=boardTray?'Last grow':{germination:'Last germination',blackout:'Last blackout',lights:'Last time under lights'}[stage];
-  return `<details class="stage-timing"><summary${boardTray?' '+trayAttrs(boardTray,'timing-board'):''}>${label} · ${duration} (${elapsedDayLabel(hours/24)})</summary>
-    <div class="stage-timing-facts"><p><strong>${esc(name)}</strong></p>
-    <p>${M.eventLabel(start.toPhase)} ${timestamp(start.occurredAt)}.</p>
-    <p>${M.eventLabel(end.toPhase)} ${timestamp(end.occurredAt)}.</p></div></details>`;
+function timingDetails({rows,germination,blackout,blackoutStarter,lookFor}) {
+  function estimate(label, timing, fallback, early, late) {
+    const {count, median, observed, days, learned}=timing;
+    const runs=`${count} comparable ${count===1?'tray':'trays'}`;
+    const basis=learned?`Middle half of ${runs}.`:`${fallback} · still gathering data (${runs}; 3 needed).`;
+    const check=days?`Check at ${M.bandText(days)}.`:'Check for readiness as shoots emerge.';
+    return `<p><strong>${label}</strong> · ${esc(check)} ${esc(basis)}</p>
+      ${count?`<p>Logged ${esc(M.bandText(observed))} · median ${esc(M.bandText([median,median]))}.</p>`:''}
+      <p>${esc(early)} ${esc(late)}</p>`;
+  }
+  return `<details class="stage-timing"><summary>Timing history &amp; why</summary><div class="stage-timing-facts">
+    ${estimate('Germination',germination,'Crop guide',
+      `Early check: ${lookFor || 'Look for rooted shoots across most of the tray.'}`,
+      'Use the later end if emergence is uneven or shoots still lift off the medium.')}
+    ${estimate('Blackout',blackout,blackoutStarter?'Starter inspection window':'Crop guide',
+      'Early check: move to lights as soon as shoots are rooted and stand on their own.',
+      'Use the later end if upright shoots need more cutting length or time to loosen hulls. Move sooner if they start leaning or crowding the cover.')}
+    ${rows.length?`<ul class="cues">${rows.map(row=>`<li><strong>${esc(row.name)}</strong> · sown ${timestamp(row.sownAt)}<br>
+      Germination ${esc(M.bandText([row.germination,row.germination]))} · ${row.direct?'went straight to lights':row.blackout===null?'blackout started':`blackout ${esc(M.bandText([row.blackout,row.blackout]))}`}
+      ${row.germination===0 || row.blackout===0?' · same-time entries':''}${row.lights===null?'':` · under lights ${esc(M.bandText([row.lights,row.lights]))}`}</li>`).join('')}</ul>`:'<p>No completed stages logged for this crop yet.</p>'}
+    ${rows.some(row=>row.direct||row.germination===0||row.blackout===0)?'<p>Direct-to-lights and same-time stages are shown for reference. Estimates use positive durations from the blackout path.</p>':''}
+    </div></details>`;
 }
 function plantArt(phase,big) {
   // The vector is an illustration keyed only to recorded phase. It is not a growth measurement.
@@ -101,8 +113,8 @@ function plantArt(phase,big) {
     <path d="M13 53H147L144 57H16Z" fill="#796647"/>${shoots}<path d="M14 57H146" stroke="#a19c7b"/>
   </svg>`;
 }
-function card(c,instant,doc,position) {
-  const p=M.projection(c,instant);
+function card(c,instant,doc,position,histories) {
+  const p=M.projection(c,instant,guidance,histories);
   const stage=p.current==='germination'?M.PHASE[p.current]:p.current==='blackout'?'Blackout':'Lights';
   const sub=p.days?`${p.estimated?'Approx. '+p.stageLabel.toLowerCase():p.stageLabel} · ${M.bandText(p.days)}`:
     {lights:'Harvest timing unavailable',blackout:'Manual blackout'}[p.current] || 'See crop guide';
@@ -121,18 +133,17 @@ function card(c,instant,doc,position) {
         <span class="tray-handle"><span class="desktop-hint" aria-hidden="true">⠿ Drag or </span>Open tray →</span>
       </span>
     </button>
-    ${stageTiming(M.previousStage(doc,c,p.current),p.current,c)}
     ${button(W.boardGoal(doc,c,p.current,instant,descriptionId),'weight',weightAttrs,'tray-weight-button')}
   </article>`;
 }
-function renderBoard(doc,instant) {
+function renderBoard(doc,instant,histories) {
   const cycles=M.active(doc);
   setHTML(el('board'),`<div class="lanes">${M.ACTIVE.map(key=>{
     const meta=laneCopy[key], rows=cycles.filter(c=>M.phase(c)===key);
     return `<section class="lane" data-lane="${key}" aria-labelledby="lane-${key}">
       <div class="lane-top"><span class="lane-icon" aria-hidden="true">${meta.icon}</span><div><h3 id="lane-${key}">${M.PHASE[key]}</h3><p class="lane-subtitle">${meta.sub}</p></div><span class="lane-count" aria-label="${rows.length} trays">${rows.length}</span></div>
       <div class="lane-drop" data-default="${meta.hint}">${meta.hint}</div>
-      ${rows.length?`<div class="lane-cards">${rows.map((c,i)=>card(c,instant,doc,key+'-'+i)).join('')}</div>`:`<div class="lane-empty">${meta.empty}</div>`}
+      ${rows.length?`<div class="lane-cards">${rows.map((c,i)=>card(c,instant,doc,key+'-'+i,histories)).join('')}</div>`:`<div class="lane-empty">${meta.empty}</div>`}
     </section>`;
   }).join('')}</div><div class="board-help"><span>Open a tray to see its history and record a move.<span class="desktop-hint"> You can also drag it to the next stage.</span></span>
   ${button('＋ Add one tray','add','data-focus-key="add-tray-footer"')}</div>`);
@@ -146,13 +157,13 @@ function entry(row) {
     <span class="agenda-detail">${esc(row.label)} · ${when}</span></span>
   </button></li>`;
 }
-function renderCalendar(doc,instant) {
+function renderCalendar(doc,instant,histories) {
   const first=M.weekDay(weekAnchor,weekOffset*7), last=M.weekDay(first,6);
   const today=M.dayKey(instant);
   const title=`${dateShort.format(dateOnly(first))} – ${dateShort.format(dateOnly(last))}, ${last.slice(0,4)}`;
   setHTML(el('calendar'),`<div class="week-header"><div><h3>${esc(title)}</h3><div class="week-legend"><span><span class="agenda-marker actual" aria-hidden="true">✓</span> Actual event</span><span><span class="agenda-marker" aria-hidden="true"></span> Forecast check</span></div></div>
     <div class="pl-actions">${button('‹ Previous','prev','aria-label="Previous week" data-focus-key="prev"')}${button('Today','today','data-focus-key="today"')}${button('Next ›','next','aria-label="Next week" data-focus-key="next"')}</div></div>
-    <div class="agenda">${M.agenda(doc,first,instant).map(({key,rows})=>`<section class="agenda-day ${key===today?'today':''}"><h4><time datetime="${key}">${agendaDate.format(dateOnly(key))}</time>${key===today?'<span class="today-tag">Today</span>':''}</h4>
+    <div class="agenda">${M.agenda(doc,first,instant,guidance,histories).map(({key,rows})=>`<section class="agenda-day ${key===today?'today':''}"><h4><time datetime="${key}">${agendaDate.format(dateOnly(key))}</time>${key===today?'<span class="today-tag">Today</span>':''}</h4>
     ${rows.length?`<ul class="agenda-list">${rows.map(entry).join('')}</ul>`:'<p class="agenda-detail">No events</p>'}</section>`).join('')}</div>`);
 }
 function renderHistory(doc) {
@@ -199,7 +210,8 @@ function renderSprouts(rows) {
 }
 function render() {
   if (dragId) return;
-  const doc=store.current(), instant=now(), rows=M.digest(doc,instant), count=M.active(doc).length;
+  const doc=store.current(), instant=now(), histories=M.timingHistory(doc);
+  const rows=M.digest(doc,instant,guidance,histories), count=M.active(doc).length;
   const sprouts=sproutRows(doc,instant), activeSprouts=sprouts.filter(({batch})=>!batch.finishedOn);
   el('daypart').textContent='Good '+M.daypart(instant);
   el('outlook-date').dateTime=M.dayKey(instant);
@@ -217,8 +229,8 @@ function render() {
     el(key).hidden=key!==view;
     document.querySelector(`button[data-action="${key}"]`).setAttribute('aria-pressed',String(key===view));
   }
-  if (view==='board') renderBoard(doc,instant);
-  if (view==='calendar') renderCalendar(doc,instant);
+  if (view==='board') renderBoard(doc,instant,histories);
+  if (view==='calendar') renderCalendar(doc,instant,histories);
   if (view==='history') renderHistory(doc);
   renderSprouts(sprouts);
 }
@@ -349,6 +361,7 @@ function startTray(origin) {
   const crops=[...window.CropData.crops].sort((a,b)=>a.name.localeCompare(b.name));
   showDialog('create','Add one tray','New germination',`<form>
     <label><span>Crop</span><select name="crop" required><option value="">Choose a crop</option>${crops.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select></label>
+    <div id="crop-timing-preview" hidden></div>
     <label>Tray name <input name="label" maxlength="80" placeholder="e.g. Broccoli A"></label>
     ${timeFields('Actual germination start',now())}
     <label>Note (optional) <textarea name="note" maxlength="1500" placeholder="Anything you want to remember?"></textarea></label>
@@ -356,17 +369,10 @@ function startTray(origin) {
   refreshFold();
 }
 const cuesList=cues=>cues.length?`<ul class="cues">${cues.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:'';
-const decisionLabels={
-  'blackout-recommended':'Short blackout recommended',
-  'blackout-optional':'Blackout is optional',
-  'direct-light':'Direct to lights recommended'
-};
-function germinationGuide(decision,heading=decision.nextStep==='direct-light'?'When to move to lights':'When to begin blackout') {
-  const {days,window,lookFor,action,nextStep}=decision;
-  return `<h3>${heading}</h3>
-    <p><strong>${decisionLabels[nextStep]}.</strong> Check about ${esc(M.bandText(days))} after sowing (${esc(estimateDates(window))}).</p>
-    <p><strong>Look for:</strong> ${esc(lookFor)}</p>
-    <p><strong>When ready:</strong> ${esc(action)}</p>`;
+function readinessGuide(p) {
+  const heading={germination:'When to begin blackout',blackout:'When to move to lights',lights:'What to look for'}[p.current];
+  const cues=p.current==='germination'&&p.timings.lookFor?[p.timings.lookFor]:p.cues;
+  return `<h3>${heading}</h3><p>${esc(currentWindow(p))}</p>${cuesList(cues)}`;
 }
 function heightGuide(height) {
   if (!height) return '';
@@ -375,7 +381,7 @@ function heightGuide(height) {
 }
 function stageHeights(p) {
   return `<details class="stage-heights"><summary>Height recommendations for every stage</summary><dl>
-    ${p.stageHeights.map(h=>`<dt>${esc({sow:'Sowing',germination:'End of germination',blackout:'End of optional blackout',lights:'Under lights → harvest'}[h.phase])}</dt><dd><strong>About ${esc(h.height)}.</strong> ${esc(h.basis)}</dd>`).join('')}
+    ${p.stageHeights.map(h=>`<dt>${esc({sow:'Sowing',germination:'End of germination',blackout:'End of blackout',lights:'Under lights → harvest'}[h.phase])}</dt><dd><strong>About ${esc(h.height)}.</strong> ${esc(h.basis)}</dd>`).join('')}
     </dl><p class="pl-help">Shoot height above the medium, not above the tray rim. Ranges guide inspection; leaf stage, rooting and stem strength decide readiness.</p></details>`;
 }
 function visualGuide(c) {
@@ -391,7 +397,6 @@ function visualGuide(c) {
 }
 function harvestDetail(p) {
   if (!M.ACTIVE.includes(p.current)) return '';
-  if (p.current==='blackout' && !p.window) return '<p>Record the move to lights to start the harvest estimate.</p>';
   if (!p.harvest) return '<p>Harvest estimate unavailable for this method or stage path.</p>';
   const [firstDay,lastDay]=p.harvest.map(at=>M.dayDelta(at,p.started));
   const days=firstDay===lastDay ? `day ${firstDay}` : `days ${firstDay}–${lastDay}`;
@@ -400,11 +405,11 @@ function harvestDetail(p) {
     : ' This assumes you move to lights near the suggested window.';
   return `<p><strong>Estimated harvest check: ${esc(estimateDates(p.harvest))}</strong> (${days} from sowing).${condition} <span class="pl-help">Method: ${esc(p.harvestMethod.label)} (${esc(p.harvestMethod.source)}).</span></p>`;
 }
-function chronology(c,p) {
+function chronology(p) {
   const rows=[];
   for (const e of p.history) {
-    if (e.toPhase==='lights'&&!p.dark && c.cropMethodSnapshot.canBlackout)
-      rows.push('<li class="estimate">Optional blackout · skipped</li>');
+    if (e.toPhase==='lights'&&!p.dark)
+      rows.push('<li class="estimate">Blackout · skipped on this earlier grow</li>');
     const corrected=e.corrections.length?`<details><summary>Correction history (${e.corrections.length})</summary>
       <p>Originally logged as ${timestamp(e.originalOccurredAt)}</p>
       ${e.corrections.map(item=>`<p>Changed to ${timestamp(item.occurredAt)} · recorded ${timestamp(item.recordedAt)}</p>`).join('')}</details>`:'';
@@ -438,34 +443,28 @@ function harvestFields(h={}) {
     </fieldset>`;
 }
 function openTray(c,origin=null,backFocus=null) {
-  const p=M.projection(c,now(),guidance), live=M.ACTIVE.includes(p.current), decision=p.germinationDecision;
+  const p=M.projection(c,now(),guidance,M.timingHistory(store.current())), live=M.ACTIVE.includes(p.current);
   const elapsedDays=Math.max(0,p.age);
   const hours=Math.round(elapsedDays*240)/10;
   const dayLabel=elapsedDayLabel(elapsedDays,hours>0);
-  const move=(label,dest,primary=false)=>button(label,'transition',`data-to="${dest}"`,primary?'pl-primary':'');
-  const preferBlackout=decision?.nextStep==='blackout-recommended';
-  const lights=move('Move to lights','lights',!preferBlackout);
-  const blackout=p.current==='germination'?move('Begin blackout','blackout',preferBlackout):'';
-  const actions=live?`<div class="pl-actions">
-    ${p.current==='lights'?move('Mark harvested','harvested',true):preferBlackout?blackout+lights:lights+blackout}
-    </div>`:'';
+  const next={germination:['Begin blackout','blackout'],blackout:['Move to lights','lights'],lights:['Mark harvested','harvested']}[p.current];
   const notes=M.notes(c);
-  const timing=live?stageTiming(M.previousStage(store.current(),c,p.current),p.current):'';
   showDialog('tray',c.name,`${M.PHASE[p.current]} · Tray ${c.id.slice(0,8)}`,`
     <section class="detail-info">
       ${getCardName(c)?`<p><strong>${esc(getCardName(c))}</strong></p>`:''}
       <p>Germination started ${timestamp(p.started)}.</p>
       ${live?`<p><strong>Day ${p.day}</strong> · ${hours} ${hours===1?'hour':'hours'} (${dayLabel}) since ${p.current==='germination'?'sowing':p.current==='blackout'?'starting blackout':'moving to light'}.</p>`:''}
     </section>
-    ${visualGuide(c)}
-    ${decision?`<section class="dialog-section">${germinationGuide(decision)}${timing}${heightGuide(p.height)}${actions}</section>`:actions}
     ${live?`<section class="dialog-section">
-    ${decision?'':`<h3>What to look for</h3><p>${esc(currentWindow(p))}</p>${timing}${heightGuide(p.height)}${cuesList(p.cues)}`}
-    ${harvestDetail(p)}<p class="pl-help">Typical timing. Use what you observe. <a href="crops.html">Crop guide</a> · <a href="quick-start-source-log.html">Timing sources</a></p></section>`:''}
+    ${readinessGuide(p)}
+    <div class="pl-actions">${button(next[0],'transition',`data-to="${next[1]}"`,'pl-primary')}</div>
+    ${timingDetails(p.timings)}${heightGuide(p.height)}
+    ${harvestDetail(p)}<p class="pl-help"><a href="quick-start-source-log.html">Timing sources</a></p></section>`:timingDetails(p.timings)}
+    ${visualGuide(c)}
     ${p.current==='harvested'?harvestSummary(c):''}
     <div class="weight-portal">${button((live?'Weight check':'Weight history')+' <span aria-hidden="true">↗</span>','weight','','weight-detail-link')}</div>
     ${stageHeights(p)}
-    <section class="dialog-section"><h3>Stage history</h3><ol class="timeline">${chronology(c,p)}</ol></section>
+    <section class="dialog-section"><h3>Stage history</h3><ol class="timeline">${chronology(p)}</ol></section>
     <section class="dialog-section"><h3>Tray notes</h3>
       ${notes.length?notes.map(e=>`<div><p class="note-text">${esc(e.note)}</p><p class="pl-help">Recorded ${timestamp(e.recordedAt)}</p></div>`).join(''):'<p class="pl-help">No notes yet.</p>'}
       <div class="pl-actions">${button('Add note','note')}</div></section>
@@ -502,7 +501,7 @@ function refreshWeightSources(key=null) {
 function propose(c,to,{source,trigger}) {
   const offer=M.previewTransition(c,to);
   if (!offer.ok) { if (dialog.open) dialogError(offer.reason);else showError(offer.reason); return; }
-  const fromTray=source==='drawer', p=M.projection(c,now(),guidance), decision=p.germinationDecision;
+  const fromTray=source==='drawer', p=M.projection(c,now(),guidance,M.timingHistory(store.current()));
   const naming={
     blackout:['Begin blackout','Confirm moved to blackout'],
     lights:['Move to lights','Confirm moved to lights'],
@@ -510,21 +509,13 @@ function propose(c,to,{source,trigger}) {
     ended:['End grow','Confirm end grow']
   };
   const [title,save]=naming[to];
-  const cues=to==='ended'?[]:p.cues;
-  const actionText=to==='blackout'?(!decision&&c.cropMethodSnapshot.blackoutUse ||
-    'Record when you switched to a loose dark cover without weight.'):to==='lights'?'Record when you removed the cover and moved this tray into light.':
+  const actionText=to==='blackout'?'Record when you switched to a loose dark cover without weight.':to==='lights'?'Record when you removed the cover and moved this tray into light.':
     to==='harvested'?'Record when you actually harvested. The tray and its records will move to History.':'This will retain the tray as Ended in History.';
-  const manualBlackout=to==='blackout'&&!c.cropMethodSnapshot.canBlackout;
-  const readiness=manualBlackout?`<strong>Before blackout</strong>
-    <p>${decision?esc(decision.lookFor):'Begin once shoots have emerged and anchored across most of the tray.'}</p>${decision?'':cuesList(cues)}`:
-    decision?germinationGuide(decision,to==='lights'?'Before you uncover':undefined):
-      `<strong>${p.window?'Typical readiness window':'Readiness check'}</strong><p>${esc(currentWindow(p))}</p>${cuesList(cues)}`;
   showDialog('transition',`${title}: ${c.name}?`,fromTray?'Record an actual event':'Proposed move',
     `<p>${esc(actionText)}</p><form>
-    ${to!=='ended'?`<div class="detail-info">${readiness}
-    ${stageTiming(M.previousStage(store.current(),c,p.current,to),p.current)}
+    ${to!=='ended'?`<div class="detail-info">${readinessGuide(p)}
     ${heightGuide(to==='lights'?p.stageHeights.find(h=>h.phase===p.current):p.height)}
-    ${p.status==='early'||p.status==='past'?'<p class="pl-help">This phase is outside the typical window now. You can still record the action you took.</p>':'<p class="pl-help">Typical, not a guarantee. Use what you observe.</p>'}</div>`:''}
+    ${p.status==='early'||p.status==='past'?'<p class="pl-help">This phase is outside the typical window now. You can still record the action you took.</p>':'<p class="pl-help">Use what you observe to decide when to move.</p>'}</div>`:''}
     ${timeFields('Actual event time',now(),Date.parse(p.entry.occurredAt))}
     ${to==='harvested'?harvestFields():''}
     ${to==='ended'?'<label>Reason (optional) <textarea name="note" maxlength="1500"></textarea></label>':''}
@@ -704,6 +695,13 @@ function onTimeEdit(e) {
 }
 dialog.addEventListener('input',onTimeEdit);
 dialog.addEventListener('change',onTimeEdit);
+dialog.addEventListener('change',e=>{
+  if (change?.mode!=='create'||e.target.name!=='crop') return;
+  const preview=el('crop-timing-preview');
+  const timings=M.cropTimings(e.target.value,guidance,M.timingHistory(store.current()));
+  preview.hidden=!timings;
+  preview.innerHTML=timings?timingDetails(timings):'';
+});
 const lanes=()=>[...el('board').querySelectorAll('[data-lane]')];
 function clearDrag() {
   const wasDragging=!!dragId;
@@ -777,8 +775,9 @@ fetch('data/quick-start-growing-guidance.json').then(r=>{if(!r.ok) throw new Err
   .then(doc=>{
     if(!Array.isArray(doc.crops)) throw new Error();
     guidance=doc;
+    render();
     const c=change?.mode==='tray' && find(change.trayId);
-    if (c && !c.cropMethodSnapshot.germinationDecision && M.projection(c,now(),guidance).germinationDecision) {
+    if (c && M.phase(c)==='germination' && c.cropMethodSnapshot.recipeId==='quick-start' && !c.cropMethodSnapshot.germinationDecision) {
       const active=document.activeElement;
       openTray(c,null,active instanceof HTMLButtonElement?track(active):null);
     }

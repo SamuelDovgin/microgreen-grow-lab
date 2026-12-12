@@ -6,7 +6,7 @@ const Weights = typeof module === 'object' ? require('./tray-weight-model.js') :
 const {dateAt,stageHeight} = typeof module === 'object' ? require('./crop-model.js') : root.CropModel;
 const DAY = 86400000, CHECK_EARLY_MS = 4*60*60*1000, SCHEMA = 'grow-lab-planner/1';
 const MAX_PHOTO_LENGTH = 80*1024;
-const PHASE = {germination:'Germination', blackout:'Optional Blackout', lights:'Under Lights', harvested:'Harvested', ended:'Ended'};
+const PHASE = {germination:'Germination', blackout:'Blackout', lights:'Under Lights', harvested:'Harvested', ended:'Ended'};
 const ACTIVE = ['germination','blackout','lights'];
 const SPROUT_TYPES = Object.freeze({mung:'Mung bean',soybean:'Soybean'});
 const HOUR = 3600000;
@@ -65,7 +65,12 @@ const startOfWeek = x => dateAt(dayKey(x),-((new Date(dayKey(x)+'T12:00:00Z').ge
 const weekDay = (key, i) => dateAt(key,i);
 const shift = (anchor, days) => stamp(time(anchor)+days*DAY);
 const band = (anchor, days) => days?.map(d=>shift(anchor,d)) || null;
-const bandText = days => days[0]===days[1] ? `${days[0]} ${days[0]===1?'day':'days'}` : `${days[0]}–${days[1]} days`;
+function bandText(days) {
+  const whole=days.every(Number.isInteger);
+  const [low,high]=whole?days:days.map(d=>Math.round(d*240)/10);
+  const unit=whole?'day':'hour';
+  return low===high ? `${low} ${unit}${low===1?'':'s'}` : `${low}–${high} ${unit}s`;
+}
 const normalizeCrop = id => Object.hasOwn(CropData.retiredCropIds,id) ? CropData.retiredCropIds[id].cropId : id;
 const cropById = new Map(CropData.crops.map(crop=>[crop.id,crop]));
 const findCrop = id => cropById.get(normalizeCrop(id));
@@ -134,7 +139,7 @@ function snapshot(crop, guidance) {
     const days = explicit || inferred;
     return range(days) ? {days:[...days], source:source||recipe.source, label:label||recipe.label} : null;
   }
-  // This snapshot flag describes the source method; stage transitions are available to all trays.
+  // This snapshot flag describes the source method, including older direct-light recipes.
   const methodIncludesBlackout = q?.extraBlackoutDays?.[1]>0 || false;
   const decision = quickStartDecision(q,methodIncludesBlackout);
   const blackoutRecipe = crop.alternatives?.find(r=>r.id===reference.blackout?.[0]);
@@ -168,10 +173,10 @@ function validateSnapshot(s, cropId) {
     && ACTIVE.every(k=>stringList(s.readinessCues[k],3)) && stringList(s.sourceReferences),
     'The backup contains an invalid crop guidance snapshot.');
 }
-function allowed(from, to) {
+function allowed(from, to, legacy=false) {
   return (from===null && to==='germination') || (
     ACTIVE.includes(from) && (to==='ended' ||
-    from==='germination' && (to==='lights'||to==='blackout') ||
+    from==='germination' && (to==='blackout'||legacy&&to==='lights') ||
     from==='blackout'&&to==='lights' || from==='lights'&&to==='harvested'));
 }
 function effectiveHistory(cycle) {
@@ -188,22 +193,47 @@ function effectiveHistory(cycle) {
   }
   return history;
 }
-function previousStage(doc, cycle, stage, toPhase) {
-  const cropId=normalizeCrop(cycle.cropId), sownAt=time(effectiveHistory(cycle)[0].occurredAt);
-  let latest=null, latestSowing=-Infinity;
-  for (const prior of doc.cycles) {
-    if (prior.id===cycle.id || normalizeCrop(prior.cropId)!==cropId) continue;
-    const history=effectiveHistory(prior), sowing=time(history[0].occurredAt);
-    if (sowing>=sownAt || sowing<latestSowing) continue;
-    const index=history.findIndex(e=>e.toPhase===stage);
-    if (index<0) continue;
-    const start=history[index], end=history[index+1];
-    if (!end || end.toPhase==='ended' || (toPhase && end.toPhase!==toPhase)) continue;
-    if (sowing===latestSowing && time(end.occurredAt)<=time(latest.end.occurredAt)) continue;
-    latestSowing=sowing;
-    latest={name:prior.name,start,end,hours:(time(end.occurredAt)-time(start.occurredAt))/3600000};
+function timingHistory(doc) {
+  const byCrop=new Map();
+  for (const cycle of doc.cycles) {
+    const cropId=normalizeCrop(cycle.cropId);
+    const [sown,next,after,finished]=effectiveHistory(cycle);
+    if (!next || next.toPhase==='ended') continue;
+    if (!byCrop.has(cropId)) byCrop.set(cropId,[]);
+    const direct=next.toPhase==='lights', light=direct?next:after, harvest=direct?after:finished;
+    const row={id:cycle.id,name:cycle.name,sownAt:sown.occurredAt,
+      germination:(time(next.occurredAt)-time(sown.occurredAt))/DAY,
+      direct,blackout:after?.toPhase==='lights'?(time(after.occurredAt)-time(next.occurredAt))/DAY:null,
+      lights:harvest?.toPhase==='harvested'?(time(harvest.occurredAt)-time(light.occurredAt))/DAY:null};
+    byCrop.get(cropId).push(row);
   }
-  return latest;
+  for (const rows of byCrop.values()) rows.sort((a,b)=>time(b.sownAt)-time(a.sownAt));
+  return byCrop;
+}
+function quartile(sorted, fraction) {
+  const position=(sorted.length-1)*fraction, left=Math.floor(position);
+  return sorted[left]+(sorted[Math.ceil(position)]-sorted[left])*(position-left);
+}
+function timingEstimate(rows, stage, guideDays) {
+  const durations=rows.filter(row=>row[stage]>0 && (stage!=='germination'||!row.direct))
+    .map(row=>row[stage]).sort((a,b)=>a-b);
+  const count=durations.length, learned=count>=3;
+  const observed=count?[durations[0],durations.at(-1)]:null;
+  return {count,observed,median:count?quartile(durations,0.5):null,learned,
+    days:learned?[quartile(durations,0.25),quartile(durations,0.75)]:guideDays};
+}
+function trayTimings(s, guidance, histories, cycleId) {
+  const q=guidance?.crops?.find(row=>row.cropId===s.cropId);
+  const decision=s.germinationDecision || (s.recipeId==='quick-start'&&quickStartDecision(q,s.canBlackout));
+  const cover=decision?.days || s.coverRangeDays || catalogSchedule(findCrop(s.cropId)).cover;
+  const rows=(histories?.get(normalizeCrop(s.cropId)) || []).filter(row=>row.id!==cycleId);
+  return {rows,germination:timingEstimate(rows,'germination',cover),
+    blackout:timingEstimate(rows,'blackout',s.blackoutRangeDays || [0.5,1]),
+    blackoutStarter:!s.blackoutRangeDays,lookFor:decision?.lookFor || s.readinessCues.germination[0]};
+}
+function cropTimings(cropId, guidance, histories) {
+  const crop=findCrop(cropId);
+  return crop?trayTimings(snapshot(crop,guidance),guidance,histories):null;
 }
 const phase = cycle => cycle.events.findLast(e=>e.toPhase)?.toPhase;
 const active = doc => doc.cycles.filter(c=>ACTIVE.includes(phase(c)));
@@ -267,7 +297,7 @@ function validate(doc) {
       recordedAt=time(e.recordedAt);
       if (e.note!==undefined) requireThat(text(e.note,1500),'The backup contains an invalid note.');
       if (e.toPhase!==undefined) {
-        requireThat(allowed(from,e.toPhase) && e.kind===kindFor[e.toPhase] && e.fromPhase===from
+        requireThat(allowed(from,e.toPhase,true) && e.kind===kindFor[e.toPhase] && e.fromPhase===from
           && (e.note===undefined||e.toPhase==='ended'),'The history contains an unsupported stage change.');
         byId.set(e.id,effective.length);
         effective.push({...e});
@@ -397,6 +427,7 @@ function createTray(doc, input, {now,id,guidance}) {
 function previewTransition(cycle, to) {
   const from=phase(cycle);
   if (allowed(from,to)) return {ok:true,from,to};
+  if (from==='germination' && to==='lights') return {ok:false,reason:'Begin blackout before moving this tray to lights.'};
   if (from===to) return {ok:false,reason:'This tray is already in that stage.'};
   if (ACTIVE.indexOf(to)>=0 && ACTIVE.indexOf(to)<ACTIVE.indexOf(from)) return {ok:false,reason:'That would reverse a recorded stage. Open the tray and use Correct time to fix a timestamp.'};
   return {ok:false,reason:'This stage change is unavailable.'};
@@ -494,21 +525,20 @@ function importBackup(doc, backup) {
   if (!trays.length && !sprouts.length) return doc;
   return nextDoc(doc,[...doc.cycles,...trays],[...sproutBatches(doc),...sprouts]);
 }
-function projection(cycle, now, guidance) {
+function projection(cycle, now, guidance, histories) {
   const history=effectiveHistory(cycle), started=history[0].occurredAt, entry=history.at(-1), current=entry.toPhase;
   const s=cycle.cropMethodSnapshot, dark=history.some(e=>e.toPhase==='blackout');
   // Old backups and saved trays lack some forecasts. Fill gaps in the view so
   // importing an identical backup still works and no saved facts need rewriting.
   const crop=findCrop(s.cropId);
-  const catalog=s.coverRangeDays && s.directHarvest ? {} : catalogSchedule(crop);
-  const directHarvest=s.directHarvest || catalog.harvest || null;
-  const approximateAfterBlackout=dark && !s.blackoutHarvest && current==='lights' && !!directHarvest;
-  const harvestMethod=dark ? (s.blackoutHarvest || (approximateAfterBlackout
-    ? {...directHarvest,label:directHarvest.label+' · usual time under lights'} : null)) : directHarvest;
-  const days=current==='germination'?(s.coverRangeDays || catalog.cover):current==='blackout'?s.blackoutRangeDays:current==='lights'?harvestMethod?.days:null;
-  const estimated=current==='germination'
-    ? !!days && (s.recipeId==='catalog-estimate' || !s.coverRangeDays)
-    : current==='lights' && (!!harvestMethod?.sowDays || approximateAfterBlackout);
+  const timings=trayTimings(s,guidance,histories,cycle.id);
+  const directHarvest=s.directHarvest || catalogSchedule(crop).harvest || null;
+  const blackoutPath=dark || current==='germination';
+  const approximateAfterBlackout=blackoutPath && !s.blackoutHarvest && !!directHarvest;
+  const harvestMethod=blackoutPath ? (s.blackoutHarvest || (approximateAfterBlackout
+    ? {days:directHarvest.days,source:directHarvest.source,label:directHarvest.label+' · usual time under lights'} : null)) : directHarvest;
+  const days=timings[current]?.days || (current==='lights'?harvestMethod?.days:null);
+  const estimated=!!timings[current] || current==='lights' && (!!harvestMethod?.sowDays || approximateAfterBlackout);
   const window=band(entry.occurredAt,days), age=(now-time(entry.occurredAt))/DAY;
   const stageLabel=current==='lights'?'Harvest inspection':current==='blackout'?'Light check':'Cover check';
   let status='none';
@@ -519,33 +549,30 @@ function projection(cycle, now, guidance) {
     status=now>end?'past':now>=time(first)-CHECK_EARLY_MS?'check':dayDelta(first,now)===1 && time(first)-now<=1.5*DAY?'tomorrow':'early';
   }
   // Before lights, a harvest estimate is conditional on the projected next stage.
-  const lightWindow=current==='lights'?[entry.occurredAt,entry.occurredAt]:window;
-  const harvest=current==='germination' && harvestMethod?.sowDays ? band(started,harvestMethod.sowDays)
-    : ACTIVE.includes(current) && lightWindow && harvestMethod
-      ? [shift(lightWindow[0],harvestMethod.days[0]),shift(lightWindow[1],harvestMethod.days[1])] : null;
+  const lightWindow=current==='lights'?[entry.occurredAt,entry.occurredAt]:current==='germination'
+    ? window?.map((at,i)=>shift(at,timings.blackout.days[i])) : window;
+  const harvest=ACTIVE.includes(current) && lightWindow && harvestMethod
+    ? [shift(lightWindow[0],harvestMethod.days[0]),shift(lightWindow[1],harvestMethod.days[1])] : null;
   const savedCues=s.readinessCues[current];
-  // Show the reviewed decision on existing quick-start trays without editing their snapshots.
-  const decision=current==='germination' && (s.germinationDecision || (s.recipeId==='quick-start'
-    && quickStartDecision(guidance?.crops?.find(row=>row.cropId===s.cropId),s.canBlackout)));
   return {history,started,entry,current,age,day:dayDelta(now,started),phaseDay:dayDelta(now,entry.occurredAt),
     dark,days,window,status,stageLabel,harvest,harvestMethod,estimated,
     height:current==='ended'?null:stageHeight(crop,current),
     stageHeights:['sow','germination','blackout','lights'].map(phase=>({phase,...stageHeight(crop,phase)})),
-    germinationDecision:decision?{...decision,window:band(started,decision.days)}:null,
+    timings,
     cues:savedCues?.length?savedCues:(current==='blackout'?manualBlackoutCues:(catalogCues[current]?.(crop) || []))};
 }
-function digest(doc, now) {
+function digest(doc, now, guidance, histories=timingHistory(doc)) {
   const weight={past:0,check:1,tomorrow:2};
   const priority=p=>p.current==='lights'&&p.status!=='past'?3:weight[p.status];
-  return active(doc).map(c=>({c,p:projection(c,now)})).filter(({p})=>Object.hasOwn(weight,p.status))
+  return active(doc).map(c=>({c,p:projection(c,now,guidance,histories)})).filter(({p})=>Object.hasOwn(weight,p.status))
     .sort((a,b)=>priority(a.p)-priority(b.p));
 }
-function agenda(doc, weekStart, now) {
+function agenda(doc, weekStart, now, guidance, histories=timingHistory(doc)) {
   const week=Array.from({length:7},(_,i)=>({key:weekDay(weekStart,i),rows:[]}));
   const days=new Map(week.map(day=>[day.key,day.rows]));
   const add=row=>days.get(dayKey(row.at))?.push(row);
   for (const c of doc.cycles) {
-    const p=projection(c,now);
+    const p=projection(c,now,guidance,histories);
     for (const e of p.history) add({c,actual:true,at:e.occurredAt,label:eventLabel(e.toPhase)});
     if (p.window) {
       const at=['past','check'].includes(p.status) ? stamp(now) : p.window[0];
@@ -569,7 +596,7 @@ function daypart(now) {
 }
 const M={DAY,SCHEMA,PHASE,ACTIVE,MAX_PHOTO_LENGTH,SPROUT_TYPES,empty,active,phase,parse,validate,createTray,previewTransition,confirmTransition,
   sproutBatches,saveSproutBatch,sproutProjection,
-  saveHarvest,correctEvent,addNote,saveWeightSetup,addWeightCheck,importBackup,projection,previousStage,digest,agenda,notes,effectiveHistory,localInstant,localInput,timeOptions,zoneAt,
+  saveHarvest,correctEvent,addNote,saveWeightSetup,addWeightCheck,importBackup,projection,timingHistory,cropTimings,digest,agenda,notes,effectiveHistory,localInstant,localInput,timeOptions,zoneAt,
   formatTime,dayKey,dayDelta,startOfWeek,weekDay,bandText,eventLabel,daypart};
 if (typeof module==='object') module.exports=M; else root.GrowPlannerModel=M;
 })(typeof window==='undefined'?globalThis:window);
