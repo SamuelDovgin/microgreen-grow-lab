@@ -29,7 +29,7 @@
     "data/seed-sanitation.json": "7dc43d7916ab172aabe65ceca7cc320b75ca6b98217fceb2ee24c4b068dc921a",
     "data/spray-salt-observation-2026-11-10.json": "cbd9c717265e8ee453a7a900d1ae31e2ccbe886155db4859581fd9e68f692a86",
     "data/video-review.json": "bf6cd3f3a6e5d782caddd362d1d220002eb8e05bf1fd8845011dd420376eeb58",
-    "docs/01_specific_lighting_guide.md": "bdb5f68c77324caaa5ea54aa77a6cf142675916ce4b04ebf54c6c8e06faef30b",
+    "docs/01_specific_lighting_guide.md": "ac6def3d3c93f2242fba43d44503d371336f9aa23f40e81c961fe3cf53758779",
     "docs/02_lighting_model_and_validation.md": "3b6ea6534a876d5cfba0143c307e3ed51c66bfd3d04abc224cc963e74f8809ab",
     "docs/03_qa_and_change_notes.md": "0ff0a0f28c71d97c3464878b31b9a7a0237a9098f811e1f80df78ad998b68429",
     "docs/04_creator_lighting_notes.md": "e85f579a52b5eaeb3ffebee6b18cac8412ec77822f2d6a432349d9ac3c5239cf",
@@ -73,13 +73,13 @@
     "grow-planner-model.js": "d7e0e7656b71c89ef8bffde66915f29df616cb6ee53c47eef339259ac12095bb",
     "grow-planner-store.js": "83a9ef88fb6e45ec0ba4c5c721e103ef2c537ccdd02c80faf921aab999ebda49",
     "grow-planner.css": "a57fe5264ed313a6411fac2006c12637952109224c149e44ff4e3ce65993741c",
-    "grow-planner.html": "90ea31cc5b0f6d7f625514a00bbd00d3d49610d828afc2a94f0b6627bc3d3899",
+    "grow-planner.html": "532d73a518e1771f9df436ed2c272641a22bab1299fb99838c0faa3c7d35e5e1",
     "grow-planner.js": "09528e16c6a019caa0bb29cc0cf7fb762340ba22d915357fafec2f968c87d3e9",
     "grow-stage-guides.js": "94997742086c699d3de717d2270490c78e3f00636f5cef2372e9eef7385599e4",
     "growing-tips-source-log.html": "cd1676251bb6bb3c6e9888a865ad1e072d59b2f49f760c7fa7ab3f8eae8780c7",
     "growing-tips.css": "07a58d42327f41fef06db514d42e886bae8acd5cbb8ced25d23bae89a05f4910",
     "growing-tips.html": "3aaca2939390410c9f632ca051d356aa1b3c6ecec05e0aab1496e634af6379c5",
-    "guide.html": "3f94a04b2e00fa4fe7c94df057687a8e8f96eee7ae0dbce9407da1dcb70d0216",
+    "guide.html": "ce0beb9ea739d3da5d82fdfb1a395c30fadd2c016883f13b2052b225709193c0",
     "hocl-dilution-model.js": "ccbe1f4a08168043ed8a63365a15209a39db0ff63c071dccd3a82323801e143d",
     "hocl-dilution.css": "5e64230c5ff0535c8f7d29dca30baa0932cbf6822b588881ad14e49573355570",
     "hocl-dilution.js": "a143469397b27131090359fd40586796645fde400643e282643c977bbd2ebde8",
@@ -159,5 +159,5 @@
     "tray-weight.js": "fe6cd126928a9d96df52f149e1bbe2ce0d76e73faf68802f8b8ace2fbaabe177"
   },
   "publisher": "grow-lab",
-  "source_commit": "9cccab74cefc455dcfc84cd35f747cd891f0c9e4"
+  "source_commit": "c723bf3f04e38009766702a1e97697073c9147ce"
 }

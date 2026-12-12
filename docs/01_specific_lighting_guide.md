@@ -77,6 +77,12 @@ To maintain a 6–10 in gap around **5-inch shoots**, these offsets require **14
 
 A long bar is an extended emitter. A whole-fixture inverse-square calculation is inappropriate at these short distances. The tool sums finite source segments instead, with its assumptions disclosed. It remains a geometry illustration and cannot establish a precise usable height range without an actual map.
 
+## Basement timer and blackout
+
+Set the outlet timer to turn **on at 10:00 PM** and **off at 2:00 PM the next day**, daily in Central time. That gives trays under lights 16 hours of light and 8 hours of darkness. The lights are on for the 10:00 PM–midnight and 8:10 AM tray checks, and off throughout the 4:00–10:00 PM projector window. [University of Maryland Extension lighting guidance](https://extension.umd.edu/resource/growing-microgreens-and-baby-greens-indoors#light)
+
+Grow Planner records **Germination → Blackout → Under Lights**. A short, loose-cover blackout can give broccoli more stem length for an easier cut. Waltham 29 broccoli was also grown successfully in a published trial that moved trays into light after germination and harvested on day seven. When shoots already stand evenly at a comfortable cutting height, move them into light after a brief blackout. Open **Timing history & why** in Grow Planner to see your crop’s logged durations and check windows. [Waltham 29 study](https://www.frontiersin.org/journals/nutrition/articles/10.3389/fnut.2017.00007/full) · [UC Cooperative Extension growing guide](https://ucanr.edu/blog/coastal-gardener/article/your-indoor-winter-garden-fresh-microgreens-gloomy-days)
+
 ## Dose and electricity over your 16-hour schedule
 
 `DLI (mol/m²/day) = mean PPFD (µmol/m²/s) × 16 h/day × 0.0036`
