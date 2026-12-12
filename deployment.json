@@ -19,7 +19,7 @@
     "crop-source-log.html": "7fc1658b7e4c468962fbad8a33e63eb3f1e057fdfef55f57e3724b6a452124a6",
     "crop-video-notes.html": "5bb5601d29ec368fb89745019781795f11ffd3ceabd5c9c9752834b29b2f97ea",
     "crops.css": "c2d094c39c9210ab6b227e8f4a78a75fa3a12593dfab8782a650e009b0867080",
-    "crops.html": "a12f14a972432c33abb744a397927f8392ec85ddad8cbe2ba3a1e066c2b719c1",
+    "crops.html": "2265506cc725137d0e8d73ba31907b10c84eafd43700788f733c183d70bd400b",
     "crops.js": "d83d1ca0f1ad6141ca9b1433b6b1bb436f258f4463a4e9f6df3f2fbf1caafda8",
     "data/crop-protocols.json": "c60425fc873576bea0013b3e8833902cbc25f1e55168fde89a3155819fc66dd2",
     "data/crop-qa-report.json": "9378aa295002407eae29bc82cf7c30cbd97a7172c691880f137fb8b9e1f72dcc",
@@ -73,7 +73,7 @@
     "grow-planner-model.js": "e37e98524fb5efd4f8eae88afb6acda1b8809286cca1f30bc56c42045489db91",
     "grow-planner-store.js": "83a9ef88fb6e45ec0ba4c5c721e103ef2c537ccdd02c80faf921aab999ebda49",
     "grow-planner.css": "114fe7370da34caa3473b59e6fa8e77d511b1144edeee4cc0a736aef04eff33d",
-    "grow-planner.html": "dcea57c9cad581c2abfc56e486db8f672a15ecfa8f64fe222866ce6f5f159da0",
+    "grow-planner.html": "36b1d8454cfa9dc1fd45c17974244f1528138771e9bdb6ab3b06c36a8a24feba",
     "grow-planner.js": "1954c5309a73f29d9b7b856361e46792b3866cadee36b03cfbbaa5aec3196521",
     "grow-stage-guides.js": "94997742086c699d3de717d2270490c78e3f00636f5cef2372e9eef7385599e4",
     "growing-tips-source-log.html": "cd1676251bb6bb3c6e9888a865ad1e072d59b2f49f760c7fa7ab3f8eae8780c7",
@@ -159,5 +159,5 @@
     "tray-weight.js": "8a399b2f24424e1b6d559bbe0c810bee2433b6b24c80972f35979da2f9c969ab"
   },
   "publisher": "grow-lab",
-  "source_commit": "ce4a72acc412672506558d972ee7e476f5d6dfa1"
+  "source_commit": "678d73a79af9d52b7d96b925136280c880db39a4"
 }
