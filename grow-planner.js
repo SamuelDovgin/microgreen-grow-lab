@@ -77,9 +77,9 @@ const button=(text,action,attrs='',classes='')=>`<button type="button" class="pl
 const trayAttrs=(c,location)=>`data-tray="${esc(c.id)}" data-focus-key="${esc(location+'-'+c.id)}"`;
 function timingDetails({rows,germination,blackout,blackoutStarter,lookFor}) {
   function estimate(label, timing, fallback, early, late) {
-    const {count, median, observed, days, learned}=timing;
+    const {count, median, observed, days, learned, refined}=timing;
     const runs=`${count} comparable ${count===1?'tray':'trays'}`;
-    const basis=learned?`Middle half of ${runs}.`:`${fallback} · still gathering data (${runs}; 3 needed).`;
+    const basis=learned?`Middle ${refined?'third':'half'} of ${runs}.`:`${fallback} · still gathering data (${runs}; 3 needed).`;
     const check=days?`Check at ${M.bandText(days)}.`:'Check for readiness as shoots emerge.';
     return `<p><strong>${label}</strong> · ${esc(check)} ${esc(basis)}</p>
       ${count?`<p>Logged ${esc(M.bandText(observed))} · median ${esc(M.bandText([median,median]))}.</p>`:''}
@@ -220,6 +220,20 @@ function renderSprouts(rows) {
     </li>`;
   }).join('')}</ul>`:'<p class="sprout-empty">No sprout batches yet.</p>');
 }
+function stageReminder(p, instant) {
+  const action=p.current==='germination'?'before starting blackout':'before moving to lights';
+  const first=p.window[0];
+  if (instant>=Date.parse(first)) return `Check now ${action}.`;
+  const daysUntil=M.dayDelta(first,instant);
+  const when=daysUntil===0?'today':daysUntil===1?'tomorrow':dateShort.format(new Date(first));
+  const time=hour.format(new Date(first))+' '+M.zoneAt(first);
+  return `Check ${action} ${when} at <time datetime="${esc(first)}">${esc(time)}</time>.`;
+}
+function outlookDetail(p, instant) {
+  const cue=esc(p.cues[0] || 'Inspect the tray before changing stages.');
+  if (p.current!=='lights') return `${stageReminder(p,instant)} ${cue}`;
+  return `${p.estimated?'Approx. ':''}${p.stageLabel} · Day ${p.day}. ${p.status==='tomorrow'?'First suggested check may be tomorrow.':cue}`;
+}
 function render() {
   if (dragId) return;
   const doc=store.current(), instant=now(), histories=M.timingHistory(doc);
@@ -229,7 +243,7 @@ function render() {
   el('outlook-date').dateTime=M.dayKey(instant);
   el('outlook-date').textContent=dateLong.format(instant);
   setHTML(el('digest'),rows.length || activeSprouts.length?`<ul class="digest-items">${rows.map(({c,p})=>`<li><button type="button" data-action="open" ${trayAttrs(c,'digest')}>
-    <strong>${esc(c.name)} · ${esc(flag(p))}</strong><span>${p.estimated?'Approx. ':''}${p.stageLabel} · Day ${p.day}. ${p.status==='tomorrow'?'First suggested check may be tomorrow.':esc(p.cues[0] || 'Inspect the tray before changing stages.')}</span>
+    <strong>${esc(c.name)} · ${esc(flag(p))}</strong><span>${outlookDetail(p,instant)}</span>
   </button></li>`).join('')}${activeSprouts.map(({batch,p,name})=>`<li><button type="button" data-action="sprout-open"
     data-sprout="${esc(batch.id)}" data-focus-key="${esc('digest-sprout-'+batch.id)}">
     <strong>${name} sprouts · ${p.status}</strong>

@@ -210,7 +210,7 @@ function timingHistory(doc) {
   for (const rows of byCrop.values()) rows.sort((a,b)=>time(b.sownAt)-time(a.sownAt));
   return byCrop;
 }
-function quartile(sorted, fraction) {
+function quantile(sorted, fraction) {
   const position=(sorted.length-1)*fraction, left=Math.floor(position);
   return sorted[left]+(sorted[Math.ceil(position)]-sorted[left])*(position-left);
 }
@@ -218,8 +218,13 @@ function timingEstimate(values, guideDays) {
   const durations=values.filter(days=>days>0).sort((a,b)=>a-b);
   const count=durations.length, learned=count>=3;
   const observed=count?[durations[0],durations.at(-1)]:null;
-  return {count,observed,median:count?quartile(durations,0.5):null,learned,
-    days:learned?[quartile(durations,0.25),quartile(durations,0.75)]:guideDays};
+  const median=count?quantile(durations,0.5):null;
+  if (!learned) return {count,observed,median,learned,refined:false,days:guideDays};
+  const middleHalf=[quantile(durations,0.25),quantile(durations,0.75)];
+  // Focus on the middle third after six trays if the middle half is tightly grouped.
+  const refined=count>=6 && middleHalf[1]-middleHalf[0]<=median/4;
+  return {count,observed,median,learned,refined,
+    days:refined?[quantile(durations,1/3),quantile(durations,2/3)]:middleHalf};
 }
 function trayTimings(s, guidance, histories, cycleId) {
   const q=guidance?.crops?.find(row=>row.cropId===s.cropId);

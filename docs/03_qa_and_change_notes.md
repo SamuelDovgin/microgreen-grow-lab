@@ -206,3 +206,7 @@ The bar marks stage start at 0 h and labels the green window's boundaries in hou
 ## Bean sprout diary soak amounts · December 13, 2026
 
 Removed the 1020 soak-water amounts from the diary cards because the grower soaks beans in a mason jar with plenty of water.
+
+## Grow Planner refined timing and check reminders · December 13, 2026
+
+At six comparable timings for a crop and stage, Grow Planner switches from the middle half to the middle third when the middle half spans at most one quarter of the median duration. If the timings are more spread out, the planner keeps the middle half. The timing history still shows the full observed range. As a blackout or lights check approaches, **Today’s outlook** shows when to inspect and says to check now once the window opens.
