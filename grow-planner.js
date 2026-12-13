@@ -3,6 +3,12 @@
 'use strict';
 const M=window.GrowPlannerModel, S=window.GrowPlannerStore, W=window.TrayWeightView;
 const el=id=>document.getElementById(id), dialog=el('planner-dialog');
+const waterWeightKey='grow-lab:planner:show-water-weight';
+function readWaterWeightSetting() {
+  try { return window.localStorage.getItem(waterWeightKey)==='true'; }
+  catch { return false; }
+}
+let showWaterWeight=readWaterWeightSetting();
 const now=()=>Date.now();
 const focus=(node, preventScroll=true)=>node?.focus({preventScroll});
 const id=()=>crypto.randomUUID?.() || Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
@@ -118,10 +124,14 @@ function card(c,instant,doc,position,histories) {
   const stage=p.current==='germination'?M.PHASE[p.current]:p.current==='blackout'?'Blackout':'Lights';
   const sub=p.days?`${p.estimated?'Approx. '+p.stageLabel.toLowerCase():p.stageLabel} · ${M.bandText(p.days)}`:
     {lights:'Harvest timing unavailable',blackout:'Manual blackout'}[p.current] || 'See crop guide';
-  const descriptionId='board-weight-'+position;
-  const weightAttrs=`${trayAttrs(c,'weight-board')} aria-label="${esc('Weight check for '+c.name)}" aria-describedby="${descriptionId}"`;
-  return `<article class="tray-card" data-drag-tray="${esc(c.id)}" draggable="${dragMedia.matches}">
-    <button class="tray-open" type="button" data-action="open" ${trayAttrs(c,'board')} aria-label="${esc(c.name+', '+stage+', Day '+p.day+', '+flag(p)+'. Open tray')}">
+  let weight='';
+  if (showWaterWeight) {
+    const descriptionId='board-weight-'+position;
+    const attrs=`${trayAttrs(c,'weight-board')} aria-label="${esc('Weight check for '+c.name)}" aria-describedby="${descriptionId}"`;
+    weight=button(W.boardGoal(doc,c,p.current,instant,descriptionId),'weight',attrs,'tray-weight-button');
+  }
+  return `<article class="tray-card${weight?' has-weight':''}" data-drag-tray="${esc(c.id)}" draggable="${dragMedia.matches}">
+    <button class="tray-surface tray-open" type="button" data-action="open" ${trayAttrs(c,'board')} aria-label="${esc(c.name+', '+stage+', Day '+p.day+', '+flag(p)+'. Open tray')}">
       <span class="tray-flag" data-status="${p.status}">${flag(p)}</span>
       ${plantArt(p.current,['pea-basic','sunflower','mung'].includes(c.cropId))}
       <span class="tray-copy">
@@ -133,7 +143,7 @@ function card(c,instant,doc,position,histories) {
         <span class="tray-handle"><span class="desktop-hint" aria-hidden="true">⠿ Drag or </span>Open tray →</span>
       </span>
     </button>
-    ${button(W.boardGoal(doc,c,p.current,instant,descriptionId),'weight',weightAttrs,'tray-weight-button')}
+    ${weight}
   </article>`;
 }
 function renderBoard(doc,instant,histories) {
@@ -197,15 +207,24 @@ function renderSprouts(rows) {
     const label=`${name} batch started ${diaryDate.format(dateOnly(batch.startedOn))}`;
     const attrs=action=>`data-sprout="${esc(batch.id)}" data-focus-key="${esc(action+'-'+batch.id)}" aria-label="${esc(action+' '+label)}"`;
     const target=esc(sproutCardId(batch.id));
-    return `<li class="sprout-batch" id="${target}" data-focus-key="${target}" tabindex="-1"><div><h3>${name}</h3>
-      <p>Soak started ${sproutDate(batch.startedOn,batch.startedAt)} ·
-      ${batch.finishedOn?`Finished ${sproutDate(batch.finishedOn,batch.finishedAt)}`:'In progress'}</p>
-      <p><strong>${sproutAge(p)}</strong> ${batch.finishedOn?'from soak to finish':'since first soak'}</p>
-      ${p.window?`<p><strong>Estimated harvest ${sproutWindow(p)}</strong> · ${p.harvestBasis}</p>
-      <p><strong>${p.status}.</strong> ${p.cue} ${p.next}</p>`:''}
-      ${batch.note?`<p class="note-text">${esc(batch.note)}</p>`:''}</div>
-      <div class="pl-actions">${batch.finishedOn?'':button('Finish batch','sprout-finish',attrs('Finish'))}
-      ${button('Edit batch','sprout-edit',attrs('Edit'),'pl-quiet')}</div></li>`;
+    return `<li class="tray-surface sprout-batch" id="${target}" data-focus-key="${target}" tabindex="-1">
+      <p class="tray-flag" data-status="${batch.finishedOn?'none':p.flag}">${batch.finishedOn?'Finished':p.status}</p>
+      <div class="tray-copy sprout-copy">
+        <h3 class="tray-name">${name}</h3>
+        <p class="tray-stage">${sproutAge(p)} ${batch.finishedOn?'from soak to finish':'since first soak'}</p>
+        <p class="tray-meta">Soak started ${sproutDate(batch.startedOn,batch.startedAt)}</p>
+        ${batch.finishedOn?`<p class="tray-meta">Finished ${sproutDate(batch.finishedOn,batch.finishedAt)}</p>`:`
+          <p class="tray-meta"><strong>Estimated harvest</strong> · ${sproutWindow(p)}. ${p.harvestBasis}</p>
+          <p>${p.cue} ${p.next}</p>
+          <dl class="sprout-care">
+            <div><dt>1020 tray soak water</dt><dd>${p.soakWaterMl} mL (≈${p.soakWaterMl} g) for ${p.seedGrams} g dry beans</dd></div>
+            <div><dt>After rinsing</dt><dd>Drain well and empty the catch tray.</dd></div>
+          </dl>`}
+        ${batch.note?`<p class="note-text">${esc(batch.note)}</p>`:''}
+      </div>
+      <div class="pl-actions sprout-actions">${batch.finishedOn?'':button('Finish batch','sprout-finish',attrs('Finish'))}
+      ${button('Edit batch','sprout-edit',attrs('Edit'),'pl-quiet')}</div>
+    </li>`;
   }).join('')}</ul>`:'<p class="sprout-empty">No sprout batches yet.</p>');
 }
 function render() {
@@ -269,6 +288,14 @@ function cancel() {
   if (change?.mode==='weightSetup' && c) openWeight(c,null,change.fromTray);
   else if (change?.fromTray && c) openTray(c,null,change.backFocus);
   else closeDialog();
+}
+function openSettings(origin) {
+  showDialog('settings','Planner settings','Grow Planner',`
+    <label class="planner-checkbox"><input type="checkbox" id="show-water-weight"${showWaterWeight?' checked':''}>
+      Show water-weight estimates on microgreen cards
+    </label>
+    <p class="pl-help">This setting is saved in this browser. You can also open Weight check from any microgreen tray.</p>
+  `,{},origin);
 }
 function focusAfter() {
   if (returnTo?.isConnected && returnTo.getClientRects().length) focus(returnTo);
@@ -696,6 +723,7 @@ document.addEventListener('click',event=>{
   if (action==='weight-seed-load'&&c) W.loadSeed(b.form,c);
   if (['weight-coir-new','weight-coir-old'].includes(action)&&c) W.loadRecipe(b.form,c,action.split('-').at(-1));
   if (['board','calendar','history'].includes(action)) chooseView(action);
+  if (action==='settings') openSettings(b);
   if (['prev','next','today'].includes(action)) {
     if (action==='today') {weekOffset=0;weekAnchor=M.startOfWeek(now());}
     else weekOffset+=action==='next'?1:-1;
@@ -720,6 +748,17 @@ function onTimeEdit(e) {
 dialog.addEventListener('input',onTimeEdit);
 dialog.addEventListener('change',onTimeEdit);
 dialog.addEventListener('change',e=>{
+  if (e.target.id==='show-water-weight') {
+    showWaterWeight=e.target.checked;
+    try {
+      window.localStorage.setItem(waterWeightKey,String(showWaterWeight));
+      dialogError();
+    } catch {
+      dialogError('Browser storage could not save this setting. It applies until you reload.');
+    }
+    render();
+    return;
+  }
   if (change?.mode!=='create'||e.target.name!=='crop') return;
   const preview=el('crop-timing-preview');
   const timings=M.cropTimings(e.target.value,guidance,M.timingHistory(store.current()));
@@ -781,6 +820,12 @@ el('board').addEventListener('drop',e=>{
 document.addEventListener('dragend',clearDrag);
 dragMedia.addEventListener('change',render);
 window.addEventListener('storage',e=>{
+  if (e.key===waterWeightKey||e.key===null) {
+    showWaterWeight=readWaterWeightSetting();
+    const setting=el('show-water-weight');
+    if (setting) setting.checked=showWaterWeight;
+    if (e.key===waterWeightKey) render();
+  }
   if (e.key===S.KEY||e.key===null) {warning();render();status('Planner records refreshed from this browser.');}
   else if (W.sourceKey(e.key)) {render();refreshWeightPreview();}
   refreshWeightSources(e.key);

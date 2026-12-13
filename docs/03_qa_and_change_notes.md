@@ -190,3 +190,9 @@ The grower uses a loose-cover blackout on every microgreen tray. Grow Planner pr
 **Timing history & why** reads actual stage changes in the current browser, including corrected times and restored backups. It shows each stage’s count, observed range, and median for the same crop. With three or more comparable durations for a stage, the planner uses the middle half as the inspection window. With fewer, it uses the crop guide or a 12–24 hour starter inspection window for blackout when the crop guide has no duration. The earlier end is a readiness check. Use the later end if the tray still needs time and the shoots remain upright. Historical direct-light rows and same-time entries are visible for context. Forecasts use positive durations from the blackout path.
 
 **When to begin blackout** shows three lines in hours and days. Average uses all comparable sowing-to-blackout durations for that crop. Last uses the tray with the most recent recorded blackout start. Recommended shows the inspection window, its calendar dates, and whether it comes from tray history or the crop guide.
+
+## Grow Planner card settings · December 13, 2026
+
+Soybean and mung bean batches now share the microgreen card styling. Active batches show their current sprout check, harvest forecast, 1020 tray soak-water amount, and a reminder to empty the catch tray after rinsing. The diary keeps its existing timing estimates and recorded dates.
+
+The microgreen board previously showed its estimated after-watering weight on every tray. That estimate is now off by default. The Grow Planner settings let each browser show it again, and the tray detail still offers **Weight check**.

@@ -10,11 +10,11 @@ const PHASE = {germination:'Germination', blackout:'Blackout', lights:'Under Lig
 const ACTIVE = ['germination','blackout','lights'];
 const SPROUT_TYPES = Object.freeze({mung:'Mung bean',soybean:'Soybean'});
 const HOUR = 3600000;
-// Timing follows the bowl, colander and towel method in crops.html#bean-sprouts.
+// Keep the diary's timing estimates and use the published 1020 starting batches for soak water.
 const sproutMethods = {
-  mung:{soakHours:[12,12],harvestDays:[3,6],afterDrain:false,
+  mung:{soakHours:[12,12],harvestDays:[3,6],afterDrain:false,seedGrams:100,soakWaterMl:500,
     harvestCue:'firm, pale sprouts at the length you like'},
-  soybean:{soakHours:[4,6],harvestDays:[4,6],afterDrain:true,
+  soybean:{soakHours:[4,6],harvestDays:[4,6],afterDrain:true,seedGrams:150,soakWaterMl:750,
     harvestCue:'firm white shoots with yellow bean heads at the length you like'}
 };
 const sproutRinse = 'Rinse and drain well at least 3 times daily.';
@@ -394,19 +394,22 @@ function sproutProjection(batch, now) {
   const elapsed=batch.startedAt && end!=null?Math.max(0,time(end)-time(batch.startedAt)):null;
   if (batch.finishedOn) return {days,elapsed};
 
-  const {soakHours,harvestDays,afterDrain,harvestCue}=sproutMethods[batch.beanType];
+  const {soakHours,harvestDays,afterDrain,harvestCue,seedGrams,soakWaterMl}=sproutMethods[batch.beanType];
   const window=harvestDays.map((d,i)=>batch.startedAt?
     dayKey(time(batch.startedAt)+d*DAY+(afterDrain?soakHours[i]*HOUR:0)):dateAt(batch.startedOn,d));
   const harvestBasis=`About ${bandText(harvestDays)} ${afterDrain?'after draining':'from the first soak'}.`;
-  const forecast={days,elapsed,window,harvestBasis};
+  const forecast={days,elapsed,window,harvestBasis,seedGrams,soakWaterMl,flag:'early'};
   const age=elapsed==null?days:elapsed/DAY;
-  if (endOn>=window[0]) return {...forecast,status:endOn>window[1]?'Past estimated window':'Check for harvest',
-    cue:`Look for ${harvestCue}.`,next:'If harvesting, rinse, drain, and cook thoroughly.'};
+  if (endOn>=window[0]) {
+    const past=endOn>window[1];
+    return {...forecast,flag:past?'past':'check',status:past?'Past estimated window':'Check for harvest',
+      cue:`Look for ${harvestCue}.`,next:'If harvesting, rinse, drain, and cook thoroughly.'};
+  }
   if (age<1 && (elapsed==null || elapsed<soakHours[1]*HOUR)) {
     const hours=soakHours[0]===soakHours[1]?soakHours[0]:soakHours.join('–');
     return {...forecast,status:elapsed==null?'Soak or first drain':'Soak check',
       cue:'Look for swollen beans and loosening skins.',
-      next:`After about ${hours} hours of soaking, rinse, drain, and cover the colander.`};
+      next:`After about ${hours} hours of soaking, rinse, drain, and cover loosely.`};
   }
   if (age<2) return {...forecast,status:'Early sprouting',
     cue:'Look for split skins and tiny white root tips.',next:sproutRinse};
