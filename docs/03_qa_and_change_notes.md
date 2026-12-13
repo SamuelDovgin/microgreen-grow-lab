@@ -196,3 +196,7 @@ The grower uses a loose-cover blackout on every microgreen tray. Grow Planner pr
 Soybean and mung bean batches now share the microgreen card styling. Active batches show their current sprout check, harvest forecast, 1020 tray soak-water amount, and a reminder to empty the catch tray after rinsing. The diary keeps its existing timing estimates and recorded dates.
 
 The microgreen board previously showed its estimated after-watering weight on every tray. That estimate is now off by default. The Grow Planner settings let each browser show it again, and the tray detail still offers **Weight check**.
+
+## Grow Planner stage window · December 13, 2026
+
+**When to begin blackout** and **When to move to lights** now show the current elapsed time against a green check window in both the tray details and the move confirmation. The window uses the middle half of same-crop timings when at least three comparable trays are available. The chart labels guide-based timings as suggested and marks a single check time when the recommendation gives one duration.

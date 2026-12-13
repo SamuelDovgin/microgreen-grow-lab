@@ -46,7 +46,7 @@ const estimateDates=window=>{
   const text=window.map(at=>dateShort.format(new Date(at)));
   return text[0]===text[1]?text[0]:text.join(' – ');
 };
-const currentWindow=p=>p.window?`${p.stageLabel}: ${p.estimated?'about ':''}${M.bandText(p.days)} after ${p.current==='lights'?'moving to light':'starting blackout'} (${estimateDates(p.window)}).`:
+const harvestWindow=p=>p.window?`${p.stageLabel}: ${p.estimated?'about ':''}${M.bandText(p.days)} after moving to light (${estimateDates(p.window)}).`:
   guideText;
 function status(message) { el('live-status').textContent=message; }
 function showError(message='') {
@@ -75,10 +75,6 @@ function setHTML(target, html) {
 }
 const button=(text,action,attrs='',classes='')=>`<button type="button" class="pl-button ${classes}" data-action="${action}" ${attrs}>${text}</button>`;
 const trayAttrs=(c,location)=>`data-tray="${esc(c.id)}" data-focus-key="${esc(location+'-'+c.id)}"`;
-function elapsedDayLabel(elapsedDays, hasElapsed=elapsedDays>0) {
-  const days=Math.round(elapsedDays*10)/10;
-  return hasElapsed&&days===0?'&lt;0.1 days':`${days} ${days===1?'day':'days'}`;
-}
 function timingDetails({rows,germination,blackout,blackoutStarter,lookFor}) {
   function estimate(label, timing, fallback, early, late) {
     const {count, median, observed, days, learned}=timing;
@@ -408,21 +404,43 @@ function timingDuration(start, end=start) {
   }
   return `${durationUnit(24,'hour')} (${durationUnit(1,'day')})`;
 }
-function blackoutTiming(p) {
-  const {average,last,count,learned}=p.timings.germination;
+function stageWindow(p) {
+  const [first,last]=p.days;
+  const elapsed=Math.max(0,p.age), checkpoint=first===last;
+  // Keep the same scale through the check window and extend it for overdue trays.
+  const scaleEnd=Math.max(last*1.25,elapsed+last*0.1);
+  const percent=days=>(100*days/scaleEnd).toFixed(2)+'%';
+  const relation=elapsed<first?'before':elapsed>last?'after':'within';
+  const kind=p.timings[p.current].learned?'Typical':'Suggested';
+  const label=checkpoint?`${kind} check time`:`${kind} check window`;
+  const status=checkpoint?{before:'Before check time',within:'At check time',after:'After check time'}[relation]:
+    `${{before:'Before',within:'In',after:'Past'}[relation]} ${kind.toLowerCase()} window`;
+  return `<figcaption class="stage-window-now">
+    <span><strong>Now</strong> · ${esc(timingDuration(elapsed))}</span>
+    <strong class="stage-window-status" data-position="${relation}">${status}</strong>
+  </figcaption>
+  <div class="stage-window-track" aria-hidden="true" style="--window-start:${percent(first)};--window-width:${percent(last-first)};--window-now:${percent(elapsed)}">
+    <span class="stage-window-band"></span><span class="stage-window-marker"></span>
+  </div>
+  <div class="stage-window-key"><span>Stage start</span><span>${label}</span></div>`;
+}
+function nextStageTiming(p) {
+  const {average,last,count,learned}=p.timings[p.current];
   const historyValue=days=>days===null?'No past timings':esc(timingDuration(days));
-  const source=learned?`Based on ${count} trays`:'Crop guide';
-  return `<div class="blackout-timing">
-    <p><strong>Average</strong> · ${historyValue(average)}</p>
-    <p><strong>Last</strong> · ${historyValue(last)}</p>
+  const source=learned?`Based on ${count} trays`:
+    p.current==='blackout'&&p.timings.blackoutStarter?'Starter window':'Crop guide';
+  return `<div class="next-stage-timing">
+    ${p.current==='germination'?`<p><strong>Average</strong> · ${historyValue(average)}</p>
+    <p><strong>Last</strong> · ${historyValue(last)}</p>`:''}
     <p><strong>Recommended</strong> · ${esc(p.days?timingDuration(...p.days):guideText)}</p>
     ${p.window?`<p class="pl-help">${esc(estimateDates(p.window))} · ${source}</p>`:''}
-    </div>`;
+    </div>
+    ${p.days?`<figure class="stage-window" id="stage-window">${stageWindow(p)}</figure>`:''}`;
 }
 function readinessGuide(p) {
   const heading={germination:'When to begin blackout',blackout:'When to move to lights',lights:'What to look for'}[p.current];
   const cues=p.current==='germination'&&p.timings.lookFor?[p.timings.lookFor]:p.cues;
-  const timing=p.current==='germination'?blackoutTiming(p):`<p>${esc(currentWindow(p))}</p>`;
+  const timing=p.current==='lights'?`<p>${esc(harvestWindow(p))}</p>`:nextStageTiming(p);
   return `<h3>${heading}</h3>${timing}${cuesList(cues)}`;
 }
 function heightGuide(height) {
@@ -493,18 +511,28 @@ function harvestFields(h={}) {
     <p id="harvest-photo-help" class="pl-help">The planner resizes photos and includes them in backups.</p>
     </fieldset>`;
 }
+function trayElapsed(p) {
+  const since={germination:'sowing',blackout:'starting blackout',lights:'moving to light'}[p.current];
+  return `<strong>Day ${p.day}</strong> · ${esc(timingDuration(Math.max(0,p.age)))} since ${since}.`;
+}
+function refreshStageWindow() {
+  const chart=el('stage-window');
+  if (!chart || change?.expected!==store.current().revision) return;
+  const c=find(change.trayId);
+  const p=M.projection(c,now(),guidance,M.timingHistory(store.current()));
+  setHTML(chart,stageWindow(p));
+  const elapsed=el('tray-elapsed');
+  if (elapsed) setHTML(elapsed,trayElapsed(p));
+}
 function openTray(c,origin=null,backFocus=null) {
   const p=M.projection(c,now(),guidance,M.timingHistory(store.current())), live=M.ACTIVE.includes(p.current);
-  const elapsedDays=Math.max(0,p.age);
-  const hours=Math.round(elapsedDays*240)/10;
-  const dayLabel=elapsedDayLabel(elapsedDays,hours>0);
   const next={germination:['Begin blackout','blackout'],blackout:['Move to lights','lights'],lights:['Mark harvested','harvested']}[p.current];
   const notes=M.notes(c);
   showDialog('tray',c.name,`${M.PHASE[p.current]} · Tray ${c.id.slice(0,8)}`,`
     <section class="detail-info">
       ${getCardName(c)?`<p><strong>${esc(getCardName(c))}</strong></p>`:''}
       <p>Germination started ${timestamp(p.started)}.</p>
-      ${live?`<p><strong>Day ${p.day}</strong> · ${hours} ${hours===1?'hour':'hours'} (${dayLabel}) since ${p.current==='germination'?'sowing':p.current==='blackout'?'starting blackout':'moving to light'}.</p>`:''}
+      ${live?`<p id="tray-elapsed">${trayElapsed(p)}</p>`:''}
     </section>
     ${live?`<section class="dialog-section">
     ${readinessGuide(p)}
@@ -566,7 +594,7 @@ function propose(c,to,{source,trigger}) {
     `<p>${esc(actionText)}</p><form>
     ${to!=='ended'?`<div class="detail-info">${readinessGuide(p)}
     ${heightGuide(to==='lights'?p.stageHeights.find(h=>h.phase===p.current):p.height)}
-    ${p.status==='early'||p.status==='past'?'<p class="pl-help">This phase is outside the typical window now. You can still record the action you took.</p>':'<p class="pl-help">Use what you observe to decide when to move.</p>'}</div>`:''}
+    ${to==='harvested'&&(p.status==='early'||p.status==='past')?'<p class="pl-help">This phase is outside the typical window now. You can still record the action you took.</p>':'<p class="pl-help">Use what you observe to decide when to move.</p>'}</div>`:''}
     ${timeFields('Actual event time',now(),Date.parse(p.entry.occurredAt))}
     ${to==='harvested'?harvestFields():''}
     ${to==='ended'?'<label>Reason (optional) <textarea name="note" maxlength="1500"></textarea></label>':''}
@@ -833,6 +861,7 @@ window.addEventListener('storage',e=>{
 function refresh() {
   if (!weekOffset) weekAnchor=M.startOfWeek(now());
   warning();render();
+  refreshStageWindow();
   if (change?.expected===store.current().revision) refreshWeightPreview();
   refreshWeightSources();
 }
