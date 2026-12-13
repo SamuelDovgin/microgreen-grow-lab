@@ -203,6 +203,7 @@ function timingHistory(doc) {
     const direct=next.toPhase==='lights', light=direct?next:after, harvest=direct?after:finished;
     const row={id:cycle.id,name:cycle.name,sownAt:sown.occurredAt,
       germination:(time(next.occurredAt)-time(sown.occurredAt))/DAY,
+      blackoutStartedAt:direct?null:next.occurredAt,
       direct,blackout:after?.toPhase==='lights'?(time(after.occurredAt)-time(next.occurredAt))/DAY:null,
       lights:harvest?.toPhase==='harvested'?(time(harvest.occurredAt)-time(light.occurredAt))/DAY:null};
     byCrop.get(cropId).push(row);
@@ -214,9 +215,8 @@ function quartile(sorted, fraction) {
   const position=(sorted.length-1)*fraction, left=Math.floor(position);
   return sorted[left]+(sorted[Math.ceil(position)]-sorted[left])*(position-left);
 }
-function timingEstimate(rows, stage, guideDays) {
-  const durations=rows.filter(row=>row[stage]>0 && (stage!=='germination'||!row.direct))
-    .map(row=>row[stage]).sort((a,b)=>a-b);
+function timingEstimate(values, guideDays) {
+  const durations=values.filter(days=>days>0).sort((a,b)=>a-b);
   const count=durations.length, learned=count>=3;
   const observed=count?[durations[0],durations.at(-1)]:null;
   return {count,observed,median:count?quartile(durations,0.5):null,learned,
@@ -227,8 +227,15 @@ function trayTimings(s, guidance, histories, cycleId) {
   const decision=s.germinationDecision || (s.recipeId==='quick-start'&&quickStartDecision(q,s.canBlackout));
   const cover=decision?.days || s.coverRangeDays || catalogSchedule(findCrop(s.cropId)).cover;
   const rows=(histories?.get(normalizeCrop(s.cropId)) || []).filter(row=>row.id!==cycleId);
-  return {rows,germination:timingEstimate(rows,'germination',cover),
-    blackout:timingEstimate(rows,'blackout',s.blackoutRangeDays || [0.5,1]),
+  const comparable=rows.filter(row=>!row.direct && row.germination>0);
+  const durations=comparable.map(row=>row.germination);
+  const germination=timingEstimate(durations,cover);
+  const latest=comparable.reduce((last,row)=>
+    !last || time(row.blackoutStartedAt)>time(last.blackoutStartedAt)?row:last,null);
+  return {rows,germination:{...germination,
+    average:durations.length?durations.reduce((total,days)=>total+days,0)/durations.length:null,
+    last:latest?.germination ?? null},
+    blackout:timingEstimate(rows.map(row=>row.blackout),s.blackoutRangeDays || [0.5,1]),
     blackoutStarter:!s.blackoutRangeDays,lookFor:decision?.lookFor || s.readinessCues.germination[0]};
 }
 function cropTimings(cropId, guidance, histories) {

@@ -40,7 +40,7 @@ const estimateDates=window=>{
   const text=window.map(at=>dateShort.format(new Date(at)));
   return text[0]===text[1]?text[0]:text.join(' – ');
 };
-const currentWindow=p=>p.window?`${p.stageLabel}: ${p.estimated?'about ':''}${M.bandText(p.days)} after ${p.current==='lights'?'moving to light':p.current==='blackout'?'starting blackout':'sowing'} (${estimateDates(p.window)}).`:
+const currentWindow=p=>p.window?`${p.stageLabel}: ${p.estimated?'about ':''}${M.bandText(p.days)} after ${p.current==='lights'?'moving to light':'starting blackout'} (${estimateDates(p.window)}).`:
   guideText;
 function status(message) { el('live-status').textContent=message; }
 function showError(message='') {
@@ -369,10 +369,34 @@ function startTray(origin) {
   refreshFold();
 }
 const cuesList=cues=>cues.length?`<ul class="cues">${cues.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:'';
+function timingDuration(start, end=start) {
+  function durationUnit(scale, unit) {
+    const round=value=>{
+      const rounded=Math.round(value*scale*10)/10;
+      return value>0 && rounded===0?'<0.1':rounded;
+    };
+    const low=round(start), high=round(end);
+    if (low===high) return `${low} ${unit}${low===1?'':'s'}`;
+    return `${low}–${high} ${unit}s`;
+  }
+  return `${durationUnit(24,'hour')} (${durationUnit(1,'day')})`;
+}
+function blackoutTiming(p) {
+  const {average,last,count,learned}=p.timings.germination;
+  const historyValue=days=>days===null?'No past timings':esc(timingDuration(days));
+  const source=learned?`Based on ${count} trays`:'Crop guide';
+  return `<div class="blackout-timing">
+    <p><strong>Average</strong> · ${historyValue(average)}</p>
+    <p><strong>Last</strong> · ${historyValue(last)}</p>
+    <p><strong>Recommended</strong> · ${esc(p.days?timingDuration(...p.days):guideText)}</p>
+    ${p.window?`<p class="pl-help">${esc(estimateDates(p.window))} · ${source}</p>`:''}
+    </div>`;
+}
 function readinessGuide(p) {
   const heading={germination:'When to begin blackout',blackout:'When to move to lights',lights:'What to look for'}[p.current];
   const cues=p.current==='germination'&&p.timings.lookFor?[p.timings.lookFor]:p.cues;
-  return `<h3>${heading}</h3><p>${esc(currentWindow(p))}</p>${cuesList(cues)}`;
+  const timing=p.current==='germination'?blackoutTiming(p):`<p>${esc(currentWindow(p))}</p>`;
+  return `<h3>${heading}</h3>${timing}${cuesList(cues)}`;
 }
 function heightGuide(height) {
   if (!height) return '';
