@@ -389,13 +389,13 @@ function startTray(origin) {
   refreshFold();
 }
 const cuesList=cues=>cues.length?`<ul class="cues">${cues.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:'';
+function timingValue(days, scale) {
+  const rounded=Math.round(days*scale*10)/10;
+  return days>0 && rounded===0?'<0.1':rounded;
+}
 function timingDuration(start, end=start) {
   function durationUnit(scale, unit) {
-    const round=value=>{
-      const rounded=Math.round(value*scale*10)/10;
-      return value>0 && rounded===0?'<0.1':rounded;
-    };
-    const low=round(start), high=round(end);
+    const low=timingValue(start,scale), high=timingValue(end,scale);
     if (low===high) return `${low} ${unit}${low===1?'':'s'}`;
     return `${low}–${high} ${unit}s`;
   }
@@ -412,14 +412,23 @@ function stageWindow(p) {
   const label=checkpoint?`${kind} check time`:`${kind} check window`;
   const status=checkpoint?{before:'Before check time',within:'At check time',after:'After check time'}[relation]:
     `${{before:'Before',within:'In',after:'Past'}[relation]} ${kind.toLowerCase()} window`;
+  // Use the legend for the numbers when the ticks are too close to label separately.
+  const labelGap=scaleEnd*0.16;
+  const separateLabels=first>=labelGap && (checkpoint || last-first>=labelGap);
+  const firstHour=timingValue(first,24), lastHour=timingValue(last,24);
+  const windowHours=`${firstHour===lastHour?firstHour:`${firstHour}–${lastHour}`} h`;
+  const tick=(days,hours)=>`<span class="stage-window-tick" style="left:${percent(days)}">${separateLabels?esc(hours)+' h':''}</span>`;
   return `<figcaption class="stage-window-now">
     <span><strong>Now</strong> · ${esc(timingDuration(elapsed))}</span>
     <strong class="stage-window-status" data-position="${relation}">${status}</strong>
   </figcaption>
   <div class="stage-window-track" aria-hidden="true" style="--window-start:${percent(first)};--window-width:${percent(last-first)};--window-now:${percent(elapsed)}">
-    <span class="stage-window-band"></span><span class="stage-window-marker"></span>
+    <span class="stage-window-band"></span>
+    <span class="stage-window-tick stage-window-origin">0 h</span>
+    ${tick(first,firstHour)}${checkpoint?'':tick(last,lastHour)}
+    <span class="stage-window-marker"></span>
   </div>
-  <div class="stage-window-key"><span>Stage start</span><span>${label}</span></div>`;
+  <div class="stage-window-key"><span>Stage start</span><span>${label}${separateLabels?'':` · ${esc(windowHours)}`}</span></div>`;
 }
 function nextStageTiming(p) {
   const {average,last,count,learned}=p.timings[p.current];
