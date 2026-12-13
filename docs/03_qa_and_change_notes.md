@@ -200,3 +200,7 @@ The microgreen board previously showed its estimated after-watering weight on ev
 ## Grow Planner stage window · December 13, 2026
 
 **When to begin blackout** and **When to move to lights** now show the current elapsed time against a green check window in both the tray details and the move confirmation. The window uses the middle half of same-crop timings when at least three comparable trays are available. The chart labels guide-based timings as suggested and marks a single check time when the recommendation gives one duration.
+
+## Bean sprout diary soak amounts · December 13, 2026
+
+Removed the 1020 soak-water amounts from the diary cards because the grower soaks beans in a mason jar with plenty of water.

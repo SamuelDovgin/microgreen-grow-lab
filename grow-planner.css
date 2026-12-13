@@ -136,9 +136,7 @@
 .sprout-batch { display:flex; flex-direction:column; }
 .sprout-copy { gap:5px; padding:11px 12px; font-size:13px; }
 .sprout-copy .tray-meta { font-size:12px; }
-.sprout-care { display:grid; gap:5px; margin:3px 0 0; padding:8px 0 0; border-top:1px solid var(--pl-line); }
-.sprout-care dt { font-weight:700; }
-.sprout-care dd { margin:0; color:var(--pl-muted); }
+.sprout-care { padding-top:7px; border-top:1px solid var(--pl-line); }
 .sprout-actions { margin-top:auto; padding:0 12px 10px; font-size:13px; }
 .sprout-empty { margin:14px 0 0; }
 .sprout-dates { grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr)); }

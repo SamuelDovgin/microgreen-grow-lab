@@ -212,10 +212,7 @@ function renderSprouts(rows) {
         ${batch.finishedOn?`<p class="tray-meta">Finished ${sproutDate(batch.finishedOn,batch.finishedAt)}</p>`:`
           <p class="tray-meta"><strong>Estimated harvest</strong> · ${sproutWindow(p)}. ${p.harvestBasis}</p>
           <p>${p.cue} ${p.next}</p>
-          <dl class="sprout-care">
-            <div><dt>1020 tray soak water</dt><dd>${p.soakWaterMl} mL (≈${p.soakWaterMl} g) for ${p.seedGrams} g dry beans</dd></div>
-            <div><dt>After rinsing</dt><dd>Drain well and empty the catch tray.</dd></div>
-          </dl>`}
+          <p class="tray-meta sprout-care"><strong>After rinsing</strong> · Drain well and empty the catch tray.</p>`}
         ${batch.note?`<p class="note-text">${esc(batch.note)}</p>`:''}
       </div>
       <div class="pl-actions sprout-actions">${batch.finishedOn?'':button('Finish batch','sprout-finish',attrs('Finish'))}

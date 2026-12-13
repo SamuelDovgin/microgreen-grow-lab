@@ -10,11 +10,10 @@ const PHASE = {germination:'Germination', blackout:'Blackout', lights:'Under Lig
 const ACTIVE = ['germination','blackout','lights'];
 const SPROUT_TYPES = Object.freeze({mung:'Mung bean',soybean:'Soybean'});
 const HOUR = 3600000;
-// Keep the diary's timing estimates and use the published 1020 starting batches for soak water.
 const sproutMethods = {
-  mung:{soakHours:[12,12],harvestDays:[3,6],afterDrain:false,seedGrams:100,soakWaterMl:500,
+  mung:{soakHours:[12,12],harvestDays:[3,6],afterDrain:false,
     harvestCue:'firm, pale sprouts at the length you like'},
-  soybean:{soakHours:[4,6],harvestDays:[4,6],afterDrain:true,seedGrams:150,soakWaterMl:750,
+  soybean:{soakHours:[4,6],harvestDays:[4,6],afterDrain:true,
     harvestCue:'firm white shoots with yellow bean heads at the length you like'}
 };
 const sproutRinse = 'Rinse and drain well at least 3 times daily.';
@@ -394,11 +393,11 @@ function sproutProjection(batch, now) {
   const elapsed=batch.startedAt && end!=null?Math.max(0,time(end)-time(batch.startedAt)):null;
   if (batch.finishedOn) return {days,elapsed};
 
-  const {soakHours,harvestDays,afterDrain,harvestCue,seedGrams,soakWaterMl}=sproutMethods[batch.beanType];
+  const {soakHours,harvestDays,afterDrain,harvestCue}=sproutMethods[batch.beanType];
   const window=harvestDays.map((d,i)=>batch.startedAt?
     dayKey(time(batch.startedAt)+d*DAY+(afterDrain?soakHours[i]*HOUR:0)):dateAt(batch.startedOn,d));
   const harvestBasis=`About ${bandText(harvestDays)} ${afterDrain?'after draining':'from the first soak'}.`;
-  const forecast={days,elapsed,window,harvestBasis,seedGrams,soakWaterMl,flag:'early'};
+  const forecast={days,elapsed,window,harvestBasis,flag:'early'};
   const age=elapsed==null?days:elapsed/DAY;
   if (endOn>=window[0]) {
     const past=endOn>window[1];
