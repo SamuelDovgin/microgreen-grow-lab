@@ -210,3 +210,7 @@ Removed the 1020 soak-water amounts from the diary cards because the grower soak
 ## Grow Planner refined timing and check reminders · December 13, 2026
 
 At six comparable timings for a crop and stage, Grow Planner switches from the middle half to the middle third when the middle half spans at most one quarter of the median duration. If the timings are more spread out, the planner keeps the middle half. The timing history still shows the full observed range. As a blackout or lights check approaches, **Today’s outlook** shows when to inspect and says to check now once the window opens.
+
+## Grow Planner last transition marker · December 14, 2026
+
+The timing bar marks the most recent comparable transition with a diamond. It shows how many hours the current tray is before or past that transition and the arithmetic average for the same crop and stage. The marker uses the latest recorded transition time, including corrections.

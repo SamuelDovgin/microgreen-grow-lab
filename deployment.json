@@ -31,7 +31,7 @@
     "data/video-review.json": "bf6cd3f3a6e5d782caddd362d1d220002eb8e05bf1fd8845011dd420376eeb58",
     "docs/01_specific_lighting_guide.md": "ac6def3d3c93f2242fba43d44503d371336f9aa23f40e81c961fe3cf53758779",
     "docs/02_lighting_model_and_validation.md": "3b6ea6534a876d5cfba0143c307e3ed51c66bfd3d04abc224cc963e74f8809ab",
-    "docs/03_qa_and_change_notes.md": "5c58a3aa26d57aa4bae740b70f7351ee5f5e98b46a42e1d2d5dd0e8e11a78d5a",
+    "docs/03_qa_and_change_notes.md": "ea4b8cfaf6ca1e7a884eb4d108a24e9eee50d14d536d9aca0857abffaa51b6f6",
     "docs/04_creator_lighting_notes.md": "e85f579a52b5eaeb3ffebee6b18cac8412ec77822f2d6a432349d9ac3c5239cf",
     "docs/05_trinity_rack_geometry.md": "137d6721d850f660303eedf8c1d4bb37a6f6883680d4dd5367d7854cf5cf3a06",
     "docs/06_assessment_of_mgm_lighting_setup.md": "a309fc8c46aaaa930b6c1380c4490620b9b94774aadc190509ba766a5f6672f0",
@@ -70,11 +70,11 @@
     "grow-log.css": "bfa8232e3e07ac52c92c63d2a06e11a20cfb3a39eaf8932cf6b5235bd663371e",
     "grow-log.html": "5ca0007c45a2bdbb49c3baa54eaf1dd80e2348eded0173bdcd4681ec466a437f",
     "grow-log.js": "8b77accc752a7b183c5bf79fb3c52db4dd469556291e924446fa803d62bc1435",
-    "grow-planner-model.js": "83484cf1a2a2ee15b11105cfe501d613781b0898b6c9bb25d735b9fd2c90eb4f",
+    "grow-planner-model.js": "7aa2da77312ff31add2a346c02246ee1d40e1273f74659745d01781c05a47e1f",
     "grow-planner-store.js": "83a9ef88fb6e45ec0ba4c5c721e103ef2c537ccdd02c80faf921aab999ebda49",
-    "grow-planner.css": "22772461b662c354d848b45bb98d69efaab8f5a959e92230442a9d25030c7fd7",
-    "grow-planner.html": "5b45c6426335a4d8eadef4a62096206f451756d2d44ffb5b8e95a9377bea62ad",
-    "grow-planner.js": "fbdddacef15fbc04e6978d239cb58c6f344f2ee9aa8011301239e88e91cc3e0e",
+    "grow-planner.css": "20943c16541e19bd20c1411dcda8c87057902a9c1904c19b6df6c98b51f208d0",
+    "grow-planner.html": "e91700b9a78bbdfd90b86f5bf065928ad073ab0f81dc4b67b3a0837b507689f0",
+    "grow-planner.js": "f6121ad1d2cf681d9e4b770a775f7944a6ecba8be6aed9eeb36088af516d6350",
     "grow-stage-guides.js": "94997742086c699d3de717d2270490c78e3f00636f5cef2372e9eef7385599e4",
     "growing-tips-source-log.html": "cd1676251bb6bb3c6e9888a865ad1e072d59b2f49f760c7fa7ab3f8eae8780c7",
     "growing-tips.css": "07a58d42327f41fef06db514d42e886bae8acd5cbb8ced25d23bae89a05f4910",
@@ -96,7 +96,7 @@
     "nutrients.js": "aad51a4a9b119de1d269f5ad4268e9facfb79395af11ff47f013400b351abdb0",
     "peroxide-dilution.js": "6c4b1852f7eb94a4ceaf816ae200a80cf56c15567dea9f0f1e005b973e1270e1",
     "protocol-version.css": "7237eb428ac43526fc2d3d7bb1c04539d1cfdf9191b13863894ac9dd7254a7a4",
-    "qa.html": "6f469363b082ef2a131874bbac167574af0c9d833bf870a4635c63f3e89779b1",
+    "qa.html": "c73799f716179763f6e21784292735d9543d4558474f0b898cf04009a7fe9f08",
     "quick-start-source-log.html": "86e29461a13a084cbf7ff653d731b039ae97c459863abfbacdcb64eafa819059",
     "rack-notes.html": "4a6c29f27d2c9b46b890151df68ab59a3cab72878e1e53cecdf0d1705be70649",
     "rack.html": "3ae77180e5cf21b7081bdfebeb5fa9d1164d31bcff12cd955cc9f78c8e7ff34d",
@@ -159,5 +159,5 @@
     "tray-weight.js": "fe6cd126928a9d96df52f149e1bbe2ce0d76e73faf68802f8b8ace2fbaabe177"
   },
   "publisher": "grow-lab",
-  "source_commit": "b59bb63b777cc93ef2a2f354c724703db1b15c49"
+  "source_commit": "68f1f3307603c3245a695f6f556e2528bf9855bc"
 }

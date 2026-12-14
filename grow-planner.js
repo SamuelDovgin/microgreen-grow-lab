@@ -415,14 +415,29 @@ function timingDuration(start, end=start) {
   }
   return `${durationUnit(24,'hour')} (${durationUnit(1,'day')})`;
 }
+function timingComparison(elapsed, reference, label) {
+  const difference=elapsed-reference;
+  return difference===0?`Matches ${label}`:
+    `${timingValue(Math.abs(difference),24)} h ${difference<0?'before':'past'} ${label}`;
+}
+function stageWindowHistory(elapsed, {last,average}) {
+  if (last===null) return '';
+  const same=last===average;
+  return `<div class="stage-window-history">
+    <p><strong class="stage-window-last-key">Last · ${esc(timingValue(last,24))} h</strong>
+    <span>${esc(timingComparison(elapsed,last,same?'last time and average':'last time'))}</span></p>
+    ${same?'':`<p>${esc(timingComparison(elapsed,average,'average'))}</p>`}
+  </div>`;
+}
 function stageWindow(p) {
   const [first,last]=p.days;
   const elapsed=Math.max(0,p.age), checkpoint=first===last;
-  // Keep the same scale through the check window and extend it for overdue trays.
-  const scaleEnd=Math.max(last*1.25,elapsed+last*0.1);
+  const history=p.timings[p.current];
+  // Keep both the current tray and the last recorded transition on the scale.
+  const scaleEnd=Math.max(last*1.25,Math.max(elapsed,history.last ?? 0)+last*0.1);
   const percent=days=>(100*days/scaleEnd).toFixed(2)+'%';
   const relation=elapsed<first?'before':elapsed>last?'after':'within';
-  const kind=p.timings[p.current].learned?'Typical':'Suggested';
+  const kind=history.learned?'Typical':'Suggested';
   const label=checkpoint?`${kind} check time`:`${kind} check window`;
   const status=checkpoint?{before:'Before check time',within:'At check time',after:'After check time'}[relation]:
     `${{before:'Before',within:'In',after:'Past'}[relation]} ${kind.toLowerCase()} window`;
@@ -441,8 +456,10 @@ function stageWindow(p) {
     <span class="stage-window-tick stage-window-origin">0 h</span>
     ${tick(first,firstHour)}${checkpoint?'':tick(last,lastHour)}
     <span class="stage-window-marker"></span>
+    ${history.last===null?'':`<span class="stage-window-last" style="left:${percent(history.last)}"></span>`}
   </div>
-  <div class="stage-window-key"><span>Stage start</span><span>${label}${separateLabels?'':` · ${esc(windowHours)}`}</span></div>`;
+  <div class="stage-window-key"><span>Stage start</span><span>${label}${separateLabels?'':` · ${esc(windowHours)}`}</span></div>
+  ${stageWindowHistory(elapsed,history)}`;
 }
 function nextStageTiming(p) {
   const {average,last,count,learned}=p.timings[p.current];

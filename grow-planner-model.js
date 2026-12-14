@@ -203,6 +203,7 @@ function timingHistory(doc) {
     const row={id:cycle.id,name:cycle.name,sownAt:sown.occurredAt,
       germination:(time(next.occurredAt)-time(sown.occurredAt))/DAY,
       blackoutStartedAt:direct?null:next.occurredAt,
+      lightsStartedAt:light?.toPhase==='lights'?light.occurredAt:null,
       direct,blackout:after?.toPhase==='lights'?(time(after.occurredAt)-time(next.occurredAt))/DAY:null,
       lights:harvest?.toPhase==='harvested'?(time(harvest.occurredAt)-time(light.occurredAt))/DAY:null};
     byCrop.get(cropId).push(row);
@@ -214,16 +215,21 @@ function quantile(sorted, fraction) {
   const position=(sorted.length-1)*fraction, left=Math.floor(position);
   return sorted[left]+(sorted[Math.ceil(position)]-sorted[left])*(position-left);
 }
-function timingEstimate(values, guideDays) {
-  const durations=values.filter(days=>days>0).sort((a,b)=>a-b);
+function timingEstimate(rows, stage, completedAt, guideDays) {
+  const comparable=rows.filter(row=>row[stage]>0 && row[completedAt]);
+  const durations=comparable.map(row=>row[stage]).sort((a,b)=>a-b);
   const count=durations.length, learned=count>=3;
   const observed=count?[durations[0],durations.at(-1)]:null;
   const median=count?quantile(durations,0.5):null;
-  if (!learned) return {count,observed,median,learned,refined:false,days:guideDays};
+  const latest=comparable.reduce((last,row)=>
+    !last || time(row[completedAt])>time(last[completedAt])?row:last,null);
+  const average=count?durations.reduce((total,days)=>total+days,0)/count:null;
+  const stats={count,observed,median,average,last:latest?.[stage] ?? null,learned};
+  if (!learned) return {...stats,refined:false,days:guideDays};
   const middleHalf=[quantile(durations,0.25),quantile(durations,0.75)];
   // Focus on the middle third after six trays if the middle half is tightly grouped.
   const refined=count>=6 && middleHalf[1]-middleHalf[0]<=median/4;
-  return {count,observed,median,learned,refined,
+  return {...stats,refined,
     days:refined?[quantile(durations,1/3),quantile(durations,2/3)]:middleHalf};
 }
 function trayTimings(s, guidance, histories, cycleId) {
@@ -231,15 +237,8 @@ function trayTimings(s, guidance, histories, cycleId) {
   const decision=s.germinationDecision || (s.recipeId==='quick-start'&&quickStartDecision(q,s.canBlackout));
   const cover=decision?.days || s.coverRangeDays || catalogSchedule(findCrop(s.cropId)).cover;
   const rows=(histories?.get(normalizeCrop(s.cropId)) || []).filter(row=>row.id!==cycleId);
-  const comparable=rows.filter(row=>!row.direct && row.germination>0);
-  const durations=comparable.map(row=>row.germination);
-  const germination=timingEstimate(durations,cover);
-  const latest=comparable.reduce((last,row)=>
-    !last || time(row.blackoutStartedAt)>time(last.blackoutStartedAt)?row:last,null);
-  return {rows,germination:{...germination,
-    average:durations.length?durations.reduce((total,days)=>total+days,0)/durations.length:null,
-    last:latest?.germination ?? null},
-    blackout:timingEstimate(rows.map(row=>row.blackout),s.blackoutRangeDays || [0.5,1]),
+  return {rows,germination:timingEstimate(rows,'germination','blackoutStartedAt',cover),
+    blackout:timingEstimate(rows,'blackout','lightsStartedAt',s.blackoutRangeDays || [0.5,1]),
     blackoutStarter:!s.blackoutRangeDays,lookFor:decision?.lookFor || s.readinessCues.germination[0]};
 }
 function cropTimings(cropId, guidance, histories) {
