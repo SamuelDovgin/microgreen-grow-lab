@@ -22,6 +22,7 @@ const diaryDate=new Intl.DateTimeFormat('en-US',{dateStyle:'medium'});
 const diaryClock=new Intl.DateTimeFormat('en-US',{timeStyle:'short',timeZone:'UTC'});
 const agendaDate=new Intl.DateTimeFormat('en-US',{weekday:'short',month:'short',day:'numeric'});
 const hour=new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit'});
+const markClock=new Intl.DateTimeFormat('en-US',{weekday:'short',hour:'numeric',minute:'2-digit'});
 const dateOnly=key=>new Date(key+'T12:00');
 const dragMedia=window.matchMedia('(hover: hover) and (pointer: fine)');
 const labels={past:'Past typical window',check:'Inspect today',tomorrow:'Possibly tomorrow',early:'Growing',none:'Timing unavailable'};
@@ -77,9 +78,12 @@ const button=(text,action,attrs='',classes='')=>`<button type="button" class="pl
 const trayAttrs=(c,location)=>`data-tray="${esc(c.id)}" data-focus-key="${esc(location+'-'+c.id)}"`;
 function timingDetails({rows,germination,blackout,blackoutStarter,lookFor}) {
   function estimate(label, timing, fallback, early, late) {
-    const {count, median, observed, days, learned, refined}=timing;
+    const {count, median, observed, days, learned, refined, guide}=timing;
     const runs=`${count} comparable ${count===1?'tray':'trays'}`;
-    const basis=learned?`Middle ${refined?'third':'half'} of ${runs}.`:`${fallback} · still gathering data (${runs}; 3 needed).`;
+    // Logged trays outrank the guide from the first one. Three let the window drop the extremes.
+    const basis=learned?`Middle ${refined?'third':'half'} of ${runs}.`:count?
+      `${count===1?`Centered on your ${runs}`:`The span of your ${runs}`}, kept at least 4 hours wide. Three trays make it a typical window. ${fallback}: ${guide?M.bandText(guide):'no standard time'}.`:
+      `${fallback} · still gathering data (${runs}; 3 needed).`;
     const check=days?`Check at ${M.bandText(days)}.`:'Check for readiness as shoots emerge.';
     return `<p><strong>${label}</strong> · ${esc(check)} ${esc(basis)}</p>
       ${count?`<p>Logged ${esc(M.bandText(observed))} · median ${esc(M.bandText([median,median]))}.</p>`:''}
@@ -415,64 +419,81 @@ function timingDuration(start, end=start) {
   }
   return `${durationUnit(24,'hour')} (${durationUnit(1,'day')})`;
 }
-function timingComparison(elapsed, reference, label) {
-  const difference=elapsed-reference;
-  return difference===0?`Matches ${label}`:
-    `${timingValue(Math.abs(difference),24)} h ${difference<0?'before':'past'} ${label}`;
+const hoursText=days=>{
+  const [low,high]=days.map(d=>timingValue(d,24));
+  return `${low===high?low:`${low}–${high}`} h`;
+};
+// The legend rows are the data: each starts with the same shape that marks it on the bar.
+function stageWindowRow(mark, label, value, when) {
+  return `<li class="stage-window-row" data-mark="${mark}"><span class="stage-window-what"><strong>${esc(label)}</strong> · ${esc(value)}</span>
+    <span class="stage-window-when">${when}</span></li>`;
 }
-function stageWindowHistory(elapsed, {last,average}) {
-  if (last===null) return '';
-  const same=last===average;
-  return `<div class="stage-window-history">
-    <p><strong class="stage-window-last-key">Last · ${esc(timingValue(last,24))} h</strong>
-    <span>${esc(timingComparison(elapsed,last,same?'last time and average':'last time'))}</span></p>
-    ${same?'':`<p>${esc(timingComparison(elapsed,average,'average'))}</p>`}
-  </div>`;
+function stageWindowBasis(p) {
+  const {count,learned,refined,guide}=p.timings[p.current];
+  const starter=p.current==='blackout' && p.timings.blackoutStarter;
+  const guideLabel=starter?'Starter window':'Crop guide';
+  if (!count) return `${guideLabel} · no past trays logged for this crop yet`;
+  const basis=learned?`Middle ${refined?'third':'half'} of ${count} trays`:`Based on ${count} ${count===1?'tray':'trays'}`;
+  const differs=guide && (guide[0]!==p.days[0] || guide[1]!==p.days[1]);
+  return differs?`${basis} · ${guideLabel.toLowerCase()} ${hoursText(guide)}`:basis;
 }
 function stageWindow(p) {
-  const [first,last]=p.days;
-  const elapsed=Math.max(0,p.age), checkpoint=first===last;
-  const history=p.timings[p.current];
-  // Keep both the current tray and the last recorded transition on the scale.
-  const scaleEnd=Math.max(last*1.25,Math.max(elapsed,history.last ?? 0)+last*0.1);
+  const [first,last]=p.days, history=p.timings[p.current];
+  const elapsed=Math.max(0,p.age), checkpoint=first===last, startMs=Date.parse(p.entry.occurredAt);
+  const hasLast=history.last!==null, sameAsAverage=hasLast && history.last===history.average;
+  const marks=[];
+  if (hasLast) marks.push({mark:'last',label:sameAsAverage?'Last time & average':'Last time',days:history.last});
+  if (hasLast && !sameAsAverage) marks.push({mark:'average',label:'Average',days:history.average});
+  // Keep the window, every mark and the current tray on one scale, with room left to run late.
+  const scaleEnd=Math.max(last*1.25,Math.max(elapsed,last,...marks.map(m=>m.days))+last*0.1);
   const percent=days=>(100*days/scaleEnd).toFixed(2)+'%';
   const relation=elapsed<first?'before':elapsed>last?'after':'within';
   const kind=history.learned?'Typical':'Suggested';
-  const label=checkpoint?`${kind} check time`:`${kind} check window`;
+  const label=checkpoint?`${kind} check time`:`${kind} window`;
   const status=checkpoint?{before:'Before check time',within:'At check time',after:'After check time'}[relation]:
     `${{before:'Before',within:'In',after:'Past'}[relation]} ${kind.toLowerCase()} window`;
-  // Use the legend for the numbers when the ticks are too close to label separately.
-  const labelGap=scaleEnd*0.16;
-  const separateLabels=first>=labelGap && (checkpoint || last-first>=labelGap);
-  const firstHour=timingValue(first,24), lastHour=timingValue(last,24);
-  const windowHours=`${firstHour===lastHour?firstHour:`${firstHour}–${lastHour}`} h`;
-  const tick=(days,hours)=>`<span class="stage-window-tick" style="left:${percent(days)}">${separateLabels?esc(hours)+' h':''}</span>`;
+  // The page clock is not passed in; it is the stage start plus the elapsed time.
+  const nowMs=startMs+p.age*M.DAY;
+  const clock=days=>{
+    const at=new Date(startMs+days*M.DAY);
+    return `<time datetime="${esc(at.toISOString())}">${esc(M.dayDelta(at,nowMs)===0?'today '+hour.format(at):markClock.format(at))}</time>`;
+  };
+  const hours=days=>timingValue(days,24);
+  // Where you are against a recorded time. A mark still ahead also says when you will reach it.
+  const against=days=>elapsed===days?'Matches':elapsed>days?`${hours(elapsed-days)} h past`:
+    `${hours(days-elapsed)} h before · ${clock(days)}`;
+  const windowWhen=checkpoint?against(first):elapsed<first?`Opens in ${hours(first-elapsed)} h · ${clock(first)}`:
+    elapsed<=last?`Closes in ${hours(last-elapsed)} h · ${clock(last)}`:
+    (elapsed-last)*24<0.05?'Just closed':`Closed ${hours(elapsed-last)} h ago`;
+  // Evenly spaced hours read faster than labels on the window edges, which the rows already give.
+  const scaleHours=scaleEnd*24, step=[6,12,24,48,96].find(h=>scaleHours/h<=5) ?? 192;
+  const ticks=[];
+  for (let h=step; h<=scaleHours*0.975; h+=step) ticks.push(h);
+  const bar=mark=>{
+    const found=marks.find(m=>m.mark===mark);
+    return found?`<span class="stage-window-${mark}" style="left:${percent(found.days)}"></span>`:'';
+  };
   return `<figcaption class="stage-window-now">
-    <span><strong>Now</strong> · ${esc(timingDuration(elapsed))}</span>
+    <span><strong>Now</strong> · ${esc(timingValue(elapsed,24))} h</span>
     <strong class="stage-window-status" data-position="${relation}">${status}</strong>
   </figcaption>
   <div class="stage-window-track" aria-hidden="true" style="--window-start:${percent(first)};--window-width:${percent(last-first)};--window-now:${percent(elapsed)}">
+    <span class="stage-window-elapsed"></span>
     <span class="stage-window-band"></span>
-    <span class="stage-window-tick stage-window-origin">0 h</span>
-    ${tick(first,firstHour)}${checkpoint?'':tick(last,lastHour)}
+    ${bar('average')}${bar('last')}
     <span class="stage-window-marker"></span>
-    ${history.last===null?'':`<span class="stage-window-last" style="left:${percent(history.last)}"></span>`}
+    <span class="stage-window-tick stage-window-origin">0 h</span>
+    ${ticks.map(h=>`<span class="stage-window-tick" style="left:${percent(h/24)}">${h} h</span>`).join('')}
   </div>
-  <div class="stage-window-key"><span>Stage start</span><span>${label}${separateLabels?'':` · ${esc(windowHours)}`}</span></div>
-  ${stageWindowHistory(elapsed,history)}`;
+  <ul class="stage-window-rows">
+    ${marks.map(m=>stageWindowRow(m.mark,m.label,hoursText([m.days,m.days]),against(m.days))).join('')}
+    ${stageWindowRow('window',label,hoursText([first,last]),windowWhen)}
+  </ul>
+  <p class="stage-window-basis">${esc(stageWindowBasis(p))}</p>`;
 }
 function nextStageTiming(p) {
-  const {average,last,count,learned}=p.timings[p.current];
-  const historyValue=days=>days===null?'No past timings':esc(timingDuration(days));
-  const source=learned?`Based on ${count} trays`:
-    p.current==='blackout'&&p.timings.blackoutStarter?'Starter window':'Crop guide';
-  return `<div class="next-stage-timing">
-    ${p.current==='germination'?`<p><strong>Average</strong> · ${historyValue(average)}</p>
-    <p><strong>Last</strong> · ${historyValue(last)}</p>`:''}
-    <p><strong>Recommended</strong> · ${esc(p.days?timingDuration(...p.days):guideText)}</p>
-    ${p.window?`<p class="pl-help">${esc(estimateDates(p.window))} · ${source}</p>`:''}
-    </div>
-    ${p.days?`<figure class="stage-window" id="stage-window">${stageWindow(p)}</figure>`:''}`;
+  if (!p.days) return `<div class="next-stage-timing"><p><strong>Recommended</strong> · ${esc(guideText)}</p></div>`;
+  return `<figure class="stage-window" id="stage-window">${stageWindow(p)}</figure>`;
 }
 function readinessGuide(p) {
   const heading={germination:'When to begin blackout',blackout:'When to move to lights',lights:'What to look for'}[p.current];

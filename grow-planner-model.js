@@ -215,6 +215,16 @@ function quantile(sorted, fraction) {
   const position=(sorted.length-1)*fraction, left=Math.floor(position);
   return sorted[left]+(sorted[Math.ceil(position)]-sorted[left])*(position-left);
 }
+// One or two trays cannot define a middle half, but they still describe this grower's setup better
+// than a generic guide. One tray centers the window on its time; two trays set the span between them.
+// Keep it wide enough to use: close timings would otherwise leave a sliver that is "past" within minutes.
+const MIN_LOGGED_WINDOW = 4/24;
+function loggedWindow(sorted) {
+  const [low,high]=[sorted[0],sorted.at(-1)];
+  if (high-low>=MIN_LOGGED_WINDOW) return [low,high];
+  const center=(low+high)/2;
+  return [Math.max(0,center-MIN_LOGGED_WINDOW/2),center+MIN_LOGGED_WINDOW/2];
+}
 function timingEstimate(rows, stage, completedAt, guideDays) {
   const comparable=rows.filter(row=>row[stage]>0 && row[completedAt]);
   const durations=comparable.map(row=>row[stage]).sort((a,b)=>a-b);
@@ -224,8 +234,10 @@ function timingEstimate(rows, stage, completedAt, guideDays) {
   const latest=comparable.reduce((last,row)=>
     !last || time(row[completedAt])>time(last[completedAt])?row:last,null);
   const average=count?durations.reduce((total,days)=>total+days,0)/count:null;
-  const stats={count,observed,median,average,last:latest?.[stage] ?? null,learned};
-  if (!learned) return {...stats,refined:false,days:guideDays};
+  // The crop guide stays on the result as a reference even when logged trays set the window.
+  const stats={count,observed,median,average,last:latest?.[stage] ?? null,learned,guide:guideDays ?? null};
+  if (!count) return {...stats,refined:false,days:guideDays};
+  if (!learned) return {...stats,refined:false,days:loggedWindow(durations)};
   const middleHalf=[quantile(durations,0.25),quantile(durations,0.75)];
   // Focus on the middle third after six trays if the middle half is tightly grouped.
   const refined=count>=6 && middleHalf[1]-middleHalf[0]<=median/4;

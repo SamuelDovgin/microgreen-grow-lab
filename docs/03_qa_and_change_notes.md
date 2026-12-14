@@ -214,3 +214,9 @@ At six comparable timings for a crop and stage, Grow Planner switches from the m
 ## Grow Planner last transition marker · December 14, 2026
 
 The timing bar marks the most recent comparable transition with a diamond. It shows how many hours the current tray is before or past that transition and the arithmetic average for the same crop and stage. The marker uses the latest recorded transition time, including corrections.
+
+## Grow Planner timing card follows your own trays · December 14, 2026
+
+The suggested window now follows the trays you logged from the first one, instead of waiting for three. With one comparable tray it centers a four-hour window on that tray's time. With two it spans the two trays, and widens to four hours when they are closer than that. From three trays it still uses the middle half, or the middle third at six. The crop guide stays on the card as a reference line and no longer sets the window. Check flags, **Today’s outlook** reminders and the calendar use the same window.
+
+**When to begin blackout** and **When to move to lights** are now one card. The diamond for the last tray sits on the bar, a thin tick marks the average, and the black marker is now. Rows list Last time, Average and the suggested window with how many hours the tray is before or past each. A mark still ahead also shows the clock time you will reach it. The bar's scale uses even hour steps. The separate Average, Last and Recommended lines above the bar were removed because the card shows the same numbers.
