@@ -8,17 +8,17 @@
 <title>Grow Planner · Grow Lab</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="grow-planner.css?v=20261214-history-window">
+<link rel="stylesheet" href="grow-planner.css?v=20261217-harvest-timeline">
 <script defer src="crop-data.js?v=20261205-red-garnet"></script>
 <script defer src="crop-model.js?v=20261117-stage-heights"></script>
 <script defer src="seed-rates.js?v=20261122-dated-sowing"></script>
 <script defer src="coir-model.js?v=20261122-dated-sowing"></script>
 <script defer src="tray-weight-model.js?v=20261125-watering-trials"></script>
-<script defer src="grow-planner-model.js?v=20261214-history-window"></script>
+<script defer src="grow-planner-model.js?v=20261217-harvest-timeline"></script>
 <script defer src="grow-planner-store.js?v=20261205-bean-sprouts"></script>
 <script defer src="tray-weight.js?v=20261212-stage-timing"></script>
 <script defer src="grow-stage-guides.js?v=20261208-visual-guides"></script>
-<script defer src="grow-planner.js?v=20261214-history-window"></script>
+<script defer src="grow-planner.js?v=20261217-harvest-timeline"></script>
 </head>
 <body class="planner">
 <a class="skip" href="#main">Skip to planner</a>
@@ -86,14 +86,14 @@
     </div>
   </section>
   <section class="sprout-diary" id="sprout-diary" aria-labelledby="sprout-diary-heading">
-    <div class="sprout-diary-head">
-      <div>
-        <h2 id="sprout-diary-heading">Bean sprout diary</h2>
+    <details id="sprout-disclosure">
+      <summary><h2 id="sprout-diary-heading">Bean sprout diary</h2></summary>
+      <div class="sprout-diary-head">
         <p>Track mung bean and soybean batches from the first soak to harvest. <a href="crops.html#bean-sprouts">1020 tray sprouting guide ↗</a></p>
+        <button type="button" class="pl-button pl-primary" id="add-sprout" data-action="sprout-add">Add sprout batch</button>
       </div>
-      <button type="button" class="pl-button pl-primary" id="add-sprout" data-action="sprout-add">Add sprout batch</button>
-    </div>
-    <div id="sprout-batches"></div>
+      <div id="sprout-batches"></div>
+    </details>
   </section>
   <noscript><p class="pl-alert">Enable JavaScript to track trays in this browser.</p></noscript>
 </main>

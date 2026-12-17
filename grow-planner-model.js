@@ -204,6 +204,7 @@ function timingHistory(doc) {
       germination:(time(next.occurredAt)-time(sown.occurredAt))/DAY,
       blackoutStartedAt:direct?null:next.occurredAt,
       lightsStartedAt:light?.toPhase==='lights'?light.occurredAt:null,
+      harvestedAt:harvest?.toPhase==='harvested'?harvest.occurredAt:null,
       direct,blackout:after?.toPhase==='lights'?(time(after.occurredAt)-time(next.occurredAt))/DAY:null,
       lights:harvest?.toPhase==='harvested'?(time(harvest.occurredAt)-time(light.occurredAt))/DAY:null};
     byCrop.get(cropId).push(row);
@@ -251,6 +252,7 @@ function trayTimings(s, guidance, histories, cycleId) {
   const rows=(histories?.get(normalizeCrop(s.cropId)) || []).filter(row=>row.id!==cycleId);
   return {rows,germination:timingEstimate(rows,'germination','blackoutStartedAt',cover),
     blackout:timingEstimate(rows,'blackout','lightsStartedAt',s.blackoutRangeDays || [0.5,1]),
+    lights:timingEstimate(rows,'lights','harvestedAt'),
     blackoutStarter:!s.blackoutRangeDays,lookFor:decision?.lookFor || s.readinessCues.germination[0]};
 }
 function cropTimings(cropId, guidance, histories) {
@@ -562,8 +564,8 @@ function projection(cycle, now, guidance, histories) {
   const approximateAfterBlackout=blackoutPath && !s.blackoutHarvest && !!directHarvest;
   const harvestMethod=blackoutPath ? (s.blackoutHarvest || (approximateAfterBlackout
     ? {days:directHarvest.days,source:directHarvest.source,label:directHarvest.label+' · usual time under lights'} : null)) : directHarvest;
-  const days=timings[current]?.days || (current==='lights'?harvestMethod?.days:null);
-  const estimated=!!timings[current] || current==='lights' && (!!harvestMethod?.sowDays || approximateAfterBlackout);
+  const days=current==='lights'?harvestMethod?.days:timings[current]?.days || null;
+  const estimated=current==='lights'?!!harvestMethod?.sowDays || approximateAfterBlackout:!!timings[current];
   const window=band(entry.occurredAt,days), age=(now-time(entry.occurredAt))/DAY;
   const stageLabel=current==='lights'?'Harvest inspection':current==='blackout'?'Light check':'Cover check';
   let status='none';

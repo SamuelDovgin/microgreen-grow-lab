@@ -129,6 +129,8 @@
 .guide-links a { line-height:1.3; display:inline-flex; align-items:center; min-height:44px; color:var(--pl-green); text-underline-offset:3px; }
 .planner-lead a,.sprout-diary a { color:var(--pl-green); text-underline-offset:3px; }
 .sprout-diary { margin-top:24px; padding:clamp(14px,3vw,24px); background:#f0eee6; border:1px solid var(--pl-line); border-radius:12px; }
+.sprout-diary summary { min-height:44px; align-content:center; color:var(--pl-green); cursor:pointer; }
+.sprout-diary summary h2 { display:inline; }
 .sprout-diary-head { display:flex; align-items:start; flex-wrap:wrap; justify-content:space-between; gap:10px 16px; }
 .sprout-diary-head p,.sprout-empty { color:var(--pl-muted); font-size:14px; }
 .sprout-diary-head p { margin:4px 0 0; }

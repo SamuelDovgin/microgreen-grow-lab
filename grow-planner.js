@@ -430,6 +430,9 @@ function stageWindowRow(mark, label, value, when) {
 }
 function stageWindowBasis(p) {
   const {count,learned,refined,guide}=p.timings[p.current];
+  if (p.current==='lights') return count
+    ? `Harvest window from the growing method · markers from ${count} harvested ${count===1?'tray':'trays'}`
+    : 'Harvest window from the growing method · no past harvest timings for this crop yet';
   const starter=p.current==='blackout' && p.timings.blackoutStarter;
   const guideLabel=starter?'Starter window':'Crop guide';
   if (!count) return `${guideLabel} · no past trays logged for this crop yet`;
@@ -445,10 +448,10 @@ function stageWindow(p) {
   if (hasLast) marks.push({mark:'last',label:sameAsAverage?'Last time & average':'Last time',days:history.last});
   if (hasLast && !sameAsAverage) marks.push({mark:'average',label:'Average',days:history.average});
   // Keep the window, every mark and the current tray on one scale, with room left to run late.
-  const scaleEnd=Math.max(last*1.25,Math.max(elapsed,last,...marks.map(m=>m.days))+last*0.1);
+  const scaleEnd=Math.max(6/24,last*1.25,Math.max(elapsed,last,...marks.map(m=>m.days))+last*0.1);
   const percent=days=>(100*days/scaleEnd).toFixed(2)+'%';
   const relation=elapsed<first?'before':elapsed>last?'after':'within';
-  const kind=history.learned?'Typical':'Suggested';
+  const kind=p.current!=='lights'&&history.learned?'Typical':'Suggested';
   const label=checkpoint?`${kind} check time`:`${kind} window`;
   const status=checkpoint?{before:'Before check time',within:'At check time',after:'After check time'}[relation]:
     `${{before:'Before',within:'In',after:'Past'}[relation]} ${kind.toLowerCase()} window`;
@@ -498,7 +501,7 @@ function nextStageTiming(p) {
 function readinessGuide(p) {
   const heading={germination:'When to begin blackout',blackout:'When to move to lights',lights:'What to look for'}[p.current];
   const cues=p.current==='germination'&&p.timings.lookFor?[p.timings.lookFor]:p.cues;
-  const timing=p.current==='lights'?`<p>${esc(harvestWindow(p))}</p>`:nextStageTiming(p);
+  const timing=p.current==='lights'?`<p>${esc(harvestWindow(p))}</p>${p.days?nextStageTiming(p):''}`:nextStageTiming(p);
   return `<h3>${heading}</h3>${timing}${cuesList(cues)}`;
 }
 function heightGuide(height) {
@@ -791,7 +794,10 @@ document.addEventListener('click',event=>{
   if (action==='sprout-add') editSprout(b);
   if (action==='sprout-open') {
     const card=el(sproutCardId(b.dataset.sprout));
-    if (card) focus(card,false);
+    if (card) {
+      el('sprout-disclosure').open=true;
+      focus(card,false);
+    }
   }
   if (action==='sprout-edit'||action==='sprout-finish') {
     const batch=findSprout(b.dataset.sprout);
