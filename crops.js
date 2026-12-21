@@ -10,7 +10,10 @@ const moistureRecipes=(c)=>{
   soakBasis:c.id==='sunflower'?'Rinse, drain and sow the same day.':'Potable-water hydration only. Drain and rinse before sowing; any seed treatment follows its own label.',
   note:c.alternatives[0].note+' This trial changes seed preparation and initial coir hydration.'};
  if(c.id!=='sunflower')return [trial];
- return [{...trial,id:'sunflower-short-soak',label:'November 29 · shallow coir, 4 h soak',soak:[4,4],
+ return [{...trial,id:'sunflower-1h-peroxide',label:'December 21 · shallow coir, 1 h soak + H₂O₂ bath',soak:[1,1],
+  preSowBath:'5-minute 3% hydrogen peroxide bath',
+  soakBasis:'Brief hydration. Soak in cool potable water for about 1 hour and drain. Then give a 5-minute 3% hydrogen peroxide bath in place of the chlorine bath, rinse thoroughly with fresh water, drain well and sow.'},
+  {...trial,id:'sunflower-short-soak',label:'November 29 · shallow coir, 4 h soak',soak:[4,4],
   soakBasis:'Short hydration trial. Soak in cool potable water for 4 hours, then rinse, drain well and sow.'},
   {...trial,label:'November 14 · shallow coir, rinse and sow'}];
 };
@@ -106,7 +109,7 @@ function renderSeed(s,d){
  $('species-line').textContent=crop.family+' / '+crop.species;
  $('crop-title').textContent=crop.name;
  const sanitation=window.SeedSanitationData?.crops[crop.id];
- if(sanitation&&$('crop-sanitation'))$('crop-sanitation').innerHTML='<strong>Seed sanitation: '+esc(recipe.moistureTrial?'any edible-seed treatment follows its label':sanitation.status.toLowerCase())+'.</strong> <a href="seed-sanitation.html?crop='+encodeURIComponent(crop.id)+'">Why &amp; options ↗</a>';
+ if(sanitation&&$('crop-sanitation'))$('crop-sanitation').innerHTML='<strong>Seed sanitation: '+esc(recipe.preSowBath?recipe.preSowBath+' before sowing, in place of the chlorine bath':recipe.moistureTrial?'any edible-seed treatment follows its label':sanitation.status.toLowerCase())+'.</strong> <a href="seed-sanitation.html?crop='+encodeURIComponent(crop.id)+'">Why &amp; options ↗</a>';
  const packet=crop.ownedPacket;
  $('included-packet').hidden=!packet&&!crop.includedPacket;
  $('included-packet').textContent=packet?'Your seed: '+packet.name+(packet.supplierRecipeId?' · True Leaf Market. The selected coir starter and named supplier alternatives keep their own rates and methods.':'.'):crop.includedPacket?'Includes '+crop.includedPacket+'. Select its True Leaf recipe for packet-specific settings.':'';
@@ -196,7 +199,7 @@ function renderSchedule(s,rows){
  const x=d=>45+d/s.harvestDay*660,width=d=>d/s.harvestDay*660,start=s.coverDays+s.blackoutDays;
  $('schedule-chart').innerHTML=`<title>Growing phases over ${s.harvestDay} days after sowing</title><rect x="45" y="42" width="${width(s.coverDays)}" height="36" rx="3" fill="#a5ae87"/>${s.blackoutDays?`<rect x="${x(s.coverDays)}" y="42" width="${width(s.blackoutDays)}" height="36" fill="#647351"/>`:''}<rect x="${x(start)}" y="42" width="${width(s.harvestDay-start)}" height="36" rx="3" fill="#b9cf81"/><text x="45" y="25">COVERED ${s.coverDays} d · STRETCH ${s.blackoutDays} d · LIGHT ${s.harvestDay-start} d</text><text x="45" y="104">Day 0</text><text x="705" y="104" text-anchor="end">Day ${s.harvestDay}</text><text x="45" y="137">${esc(s.sowDate)} → ${esc(M.dateAt(s.sowDate,s.harvestDay))} · ${s.hours} h light/day after emergence</text>`;
  const prep=rows.find(r=>r.phase==='presoak');
- const prepText=prep?`Presoak starts ${prep.date} at ${prep.time} for ${s.soakHours} h. Drain and rinse before sowing.`:crop.id==='sunflower'?'Rinse, drain and sow on day 0.':'Direct sow on day 0.';
+ const prepText=prep?`Presoak starts ${prep.date} at ${prep.time} for ${s.soakHours} h. ${recipe.preSowBath?`Drain, give the ${recipe.preSowBath}, rinse thoroughly and drain before sowing.`:'Drain and rinse before sowing.'}`:crop.id==='sunflower'?'Rinse, drain and sow on day 0.':'Direct sow on day 0.';
  const blackoutText=s.blackoutDays?`After ${s.coverDays} covered days, remove the contact tray and any load. Allow ${s.blackoutDays} d under a loose unweighted blackout cover.`:'This recipe goes directly to lights after covered emergence.';
  $('schedule-note').textContent=[prepText,blackoutText,`Estimated light-transition height: ${readiness.height} above the medium. ${readiness.basis}`,'Dates are planning checkpoints. Use actual emergence and root anchoring; if uncovering is delayed, update covered/blackout days to shift later tasks. Once uncovered, continue under lights.',...flags].join(' ');
  $('watering-transition').textContent=`First planned bottom-water check: D${s.bottomStartDay} (${M.dateAt(s.sowDate,s.bottomStartDay)}). Water only if the tray needs it and the medium can wick from below. Until the switch, lightly mist a drying seed surface as needed.`+(recipe.moistureTrial?' Skip routine misting for the first 48 hours.':'');
@@ -353,7 +356,7 @@ const now=new Date(),today=[now.getFullYear(),String(now.getMonth()+1).padStart(
 if(versionSwitch){
  versionSwitch.checked=true;
  versionSwitch.addEventListener('change',()=>{
-  const replace=['moisture-trial','sunflower-short-soak'].includes(recipe.id)||recipe.id===crop.alternatives[0].id&&moistureRecipes(crop).length>0;
+  const replace=['moisture-trial','sunflower-short-soak','sunflower-1h-peroxide'].includes(recipe.id)||recipe.id===crop.alternatives[0].id&&moistureRecipes(crop).length>0;
   const wasHistorical=recipe.id==='historical-rate',changedPrep=wasHistorical&&recipe.moistureTrial!==starterRecipe(crop).moistureTrial;
   fillRecipes(replace?undefined:recipe.id);
   if(replace||changedPrep)applyRecipe();else render();

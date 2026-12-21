@@ -1,6 +1,6 @@
 # Your seed packets, rate history and next harvest
 
-*Updated December 11, 2026. [Open the crop planner](site/dist/crops.html) · [My grow log](site/dist/grow-log.html) · [Published rate history](data/seed-rate-history.json) · [Source notebook](source_docs/research_resource_log_2026-11-07.txt).*
+*Updated December 21, 2026. [Open the crop planner](site/dist/crops.html) · [My grow log](site/dist/grow-log.html) · [Published rate history](data/seed-rate-history.json) · [Source notebook](source_docs/research_resource_log_2026-11-07.txt).*
 
 The supplied photo identifies **True Leaf Market Waltham 29 broccoli (1 lb), organic Daikon Minowase radish (1 lb), Black Oil sunflower (5 lb), and organic Speckled pea (5 lb)**. The planner also shows your Red Garnet amaranth and mung beans from your previous grow. [U01 and U04 — user-provided seed details]
 
@@ -8,7 +8,7 @@ The supplied photo identifies **True Leaf Market Waltham 29 broccoli (1 lb), org
 
 | Your packet / crop | Selected dry seed per nominal 200 in² tray | Selected preparation | Notes |
 |---|---:|---|---|
-| Black Oil sunflower | **117 g** | New selects a **4 h cool-water presoak**, then rinse, drain well and sow. Old selects an **8 h** water soak. | 10% less than the 130 g November 4 rate. |
+| Black Oil sunflower | **117 g** | New selects a **1 h cool-water soak**, then a **5-minute 3% hydrogen peroxide bath** and a thorough fresh-water rinse before sowing. No chlorine bath. Old selects an **8 h** water soak. | 10% less than the 130 g November 4 rate. [December 21 change](#december-21-sunflower-soak-and-peroxide-bath) |
 | Daikon Minowase radish, organic | **35.42 g** | **No soak** | 15% more than the 30.8 g November 14 rate. The supplier’s 1 oz recipe remains selectable. |
 | Waltham 29 broccoli | **20 g** | **No soak** | Existing coir starter with an empty cover and no added paver. Supplier’s separate 1 oz recipe remains available. |
 | Speckled pea, organic | **225 g** | New coir trial selects **7 h** from the 6–8 h window. Old selects **6 h**. | The named supplier alternative uses 4–6 h cold soak, a dome and its own 5–8 oz mass range. |
@@ -20,6 +20,12 @@ All weights are **dry, before soaking**. The starter and supplier recipes can be
 True Leaf’s Daikon Minowase page specifies no soak, 1 oz per 10×20 tray, two dark days and 6–10 days to harvest. Waltham 29 specifies no soak, 1 oz and 8–12 days. Its narrative and table describe somewhat different covered windows, so the local coir method retains its own provenance. [D39 — radish](https://trueleafmarket.com/products/radish-sprouting-daikon-organic-seeds?variant=38824751240) · [D38 — broccoli](https://trueleafmarket.com/products/broccoli-waltham-29-microgreens-seeds)
 
 Speckled pea’s supplier describes 4–6 h cold soaking, 5–8 oz per 10×20, and 8–14 days. The named alternative sows immediately after soaking. The sunflower product confirms Black Oil identity and warns seed is no longer sorted by size. On The Grow documents 125 g dry Black Oil seed in shallow Bootstrap trays. [D37 — pea](https://trueleafmarket.com/products/pea-sprouting-speckled-organic) · [D40 — sunflower packet](https://trueleafmarket.com/products/sunflower-black-oil-microgreens-seeds) · [D31 — grower method](https://onthegrow.net/blogs/microgreens/how-to-grow-sunflower-microgreens)
+
+### December 21 sunflower soak and peroxide bath
+
+Your last sunflower tray soaked for **about 1 hour** with the chlorine rinse. You thought mold was better than on earlier trays, and germination may have been slightly lower. The New recipe keeps the **1 h soak in cool potable water**, then replaces the chlorine bath with the [5-minute 3% hydrogen peroxide bath](site/dist/seed-sanitation.html#preplant-peroxide). Rinse thoroughly with fresh water, drain well and sow. Log germination, visible hull mold and harvest weight to compare the next tray with this one. The November 29 **4 h** soak and the November 14 rinse-and-sow recipe remain selectable under New.
+
+On The Grow’s June 2026 sunflower guide no longer uses a presoak. It rinses the seed and sows it on top of the medium. In its own testing, soaks of **1–8 hours** germinated well, while soaks longer than **8 hours** brought weaker germination, faster seed decay and more mold. Its side-by-side tray weighed **615 g** without a soak and **520 g** with one. It also lists an optional light mist at sowing of about **2 tablespoons of 3% peroxide per liter** of water. These are one grower’s trays, not replicated trials. [On The Grow sunflower guide](https://onthegrow.net/blogs/microgreens/how-to-grow-sunflower-microgreens)
 
 ### November 29 sunflower presoak
 
