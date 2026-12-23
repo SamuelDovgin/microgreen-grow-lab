@@ -36,9 +36,22 @@
 .outlook-icon { flex:none; display:grid; place-items:center; width:42px; height:42px; color:#376041; background:#dbe8d4; border-radius:10px; font-size:25px; line-height:1; }
 .outlook-head h2 { font-size:clamp(17px,2vw,22px); line-height:1.16; }
 .outlook-head time { margin-inline-start:auto; text-align:right; color:var(--pl-muted); font-size:13px; }
-.digest { padding:1px 17px 14px; }
-.digest p { color:#3f5647; }
-.digest-items { list-style:none; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr)); gap:8px; margin:2px 0 0; padding:0; }
+.digest { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr)); gap:8px; padding:1px 17px 14px; }
+.digest p { grid-column:1/-1; color:#3f5647; }
+.outlook-group { min-width:0; padding:10px 12px 3px; background:#fcfdf8; border:1px solid #d7e3d1; border-radius:9px; }
+.outlook-group h3 { padding-bottom:4px; font-size:16px; line-height:1.3; }
+.outlook-group ul { margin:0; padding:0; list-style:none; }
+.outlook-group li { border-top:1px solid #e4ebdf; }
+.outlook-group button { display:flex; flex-wrap:wrap; align-items:center; align-content:center; justify-content:space-between; gap:0 12px; width:100%; min-height:44px; padding:6px 0;
+  border:0; background:none; color:var(--pl-ink); font:inherit; line-height:1.4; text-align:left; overflow-wrap:anywhere; cursor:pointer; }
+.outlook-group button:hover strong { text-decoration:underline; text-underline-offset:3px; }
+.outlook-when,.outlook-cue { color:var(--pl-muted); font-size:13px; }
+.outlook-when { font-variant-numeric:tabular-nums; }
+.outlook-cue { flex-basis:100%; }
+.outlook-next { background:none; border-color:transparent; }
+.outlook-next h3 { font-size:13px; color:#3f5647; }
+.outlook-next li { border-color:#d3dfcd; }
+.digest-items { grid-column:1/-1; list-style:none; display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr)); gap:8px; margin:2px 0 0; padding:0; }
 .digest-items button { background:#fcfdf8; border:1px solid #d7e3d1; border-radius:8px; color:var(--pl-ink); font:inherit; text-align:left; width:100%; min-height:44px; padding:8px 10px; cursor:pointer; }
 .digest-items button:hover { border-color:var(--pl-green); }
 .digest-items span { display:block; font-size:13px; color:var(--pl-muted); }
@@ -92,7 +105,7 @@
 .tray-weight-arrow { flex:none; font-size:14px; }
 .tray-flag { width:100%; padding:6px 8px; min-height:29px; font-size:11px; line-height:1.3; font-weight:740; background:#e8efe1; }
 .tray-flag[data-status=past] { background:#fae9d7; color:#723e23; }
-.tray-flag[data-status=check] { background:#dceccc; color:#2c5236; }
+.tray-flag:is([data-status=check],[data-status=today],[data-status=tonight]) { background:#dceccc; color:#2c5236; }
 .tray-flag[data-status=none] { background:#eff0ea; }
 .tray-fig { width:100%; display:block; height:auto; max-height:72px; border-bottom:1px solid #e8e9df; }
 .tray-copy { display:grid; width:100%; gap:4px; padding:8px; overflow-wrap:anywhere; }
@@ -119,9 +132,17 @@
 .agenda-marker.actual { background:#3b6547; color:white; }
 .agenda-tag { color:var(--pl-muted); font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.025em; }
 .agenda-detail,.planner .pl-help { color:var(--pl-muted); font-size:13px; }
+.past-crop + .past-crop { margin-top:20px; }
+.past-crop-head { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 10px; margin-bottom:7px; }
+.past-crop-head h3 { font-size:17px; }
+.past-crop-head > span { color:var(--pl-muted); font-size:13px; }
+.past-crop-head .weight-trend { flex-basis:100%; }
+.weight-trend strong { font-size:17px; font-variant-numeric:tabular-nums; }
+.weight-trend span { display:block; color:var(--pl-muted); font-size:13px; font-variant-numeric:tabular-nums; }
 .past-list { display:grid; gap:7px; }
-.past-grow { width:100%; min-height:56px; cursor:pointer; flex-wrap:wrap; overflow-wrap:anywhere; }
+.past-grow { width:100%; min-height:56px; cursor:pointer; flex-wrap:wrap; gap:0 8px; overflow-wrap:anywhere; }
 .past-grow small { color:var(--pl-muted); margin-left:auto; }
+.past-grow-note { flex-basis:100%; color:var(--pl-muted); font-size:13px; }
 .planner-utility { margin-top:25px; padding-top:16px; border-top:1px solid var(--pl-line); display:flex; justify-content:space-between; gap:20px; flex-wrap:wrap; }
 .planner-utility h2 { font-size:16px; }
 .planner-utility p { color:var(--pl-muted); font-size:13px; margin:4px 0 8px; max-width:61ch; }
@@ -157,6 +178,11 @@ html:has(.planner #planner-dialog[open]) { overflow:hidden; }
 .dialog-close { flex:none; width:44px; padding:0; font-size:21px; }
 .planner dialog h3 { font-size:16px; }
 .planner dialog form { display:grid; gap:13px; margin:0; min-width:0; }
+/* Past notes make this form taller than a phone, so Save stays in reach. A grid would confine it to its own row. */
+.planner dialog .tray-form { display:flex; flex-direction:column; }
+.planner dialog .tray-form > .pl-actions { position:sticky; bottom:0; margin:0 calc(-1*var(--dialog-gutter)) calc(-1*var(--dialog-gutter));
+  padding:10px var(--dialog-gutter); border-top:1px solid var(--pl-line); background:var(--pl-white); }
+.dialog-scroll:has(.tray-form) { scroll-padding-bottom:72px; }
 .planner dialog label { display:grid; gap:4px; min-width:0; font-size:13px; font-weight:720; }
 .planner dialog :is(input,select,textarea) { width:100%; min-width:0; min-height:44px; padding:8px; border:1px solid #aebead; border-radius:7px; color:var(--pl-ink); background:white; font:inherit; font-size:16px; }
 .planner dialog textarea { min-height:82px; resize:vertical; }
@@ -200,6 +226,13 @@ html:has(.planner #planner-dialog[open]) { overflow:hidden; }
 .detail-info { background:#eef3e8; border-radius:9px; padding:10px; }
 .detail-info h3+p { margin-top:6px; }
 .detail-info p+p { margin-top:4px; }
+.tray-facts,.past-note { font-size:14px; line-height:1.45; }
+.tray-facts .past-note { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; }
+.past-summary .weight-trend { line-height:1.4; }
+.planner dialog .past-summary details { margin-top:8px; padding-top:0; }
+.past-summary summary { font-size:13px; }
+.past-summary + .stage-timing { border-top:0; }
+.planner dialog h4 { margin:6px 0 0; font-size:14px; }
 .timeline { list-style:none; display:grid; gap:6px; padding:0; margin:0; }
 .timeline li { padding:7px 9px; border-left:3px solid #a9c2a1; background:#f1f4ed; border-radius:5px; }
 .timeline .estimate { border-left-style:dashed; background:#f5f4ec; }
@@ -272,6 +305,7 @@ html:has(.planner #planner-dialog[open]) { overflow:hidden; }
   .lane-top { gap:6px; }
   .agenda-day { grid-template-columns:1fr; gap:2px; }
   .agenda-day h4 { display:flex; align-items:center; gap:6px; }
+  .past-grow small { flex-basis:100%; margin-left:0; }
   .planner dialog { --dialog-gutter:15px; }
   .planner dialog.drawer { --dialog-height:91dvh; margin:auto 0 0; height:auto; border-radius:15px 15px 0 0; }
 }

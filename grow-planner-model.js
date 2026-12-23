@@ -4,7 +4,7 @@
 const CropData = typeof module === 'object' ? require('./crop-data.js') : root.CropData;
 const Weights = typeof module === 'object' ? require('./tray-weight-model.js') : root.TrayWeightModel;
 const {dateAt,stageHeight} = typeof module === 'object' ? require('./crop-model.js') : root.CropModel;
-const DAY = 86400000, CHECK_EARLY_MS = 4*60*60*1000, SCHEMA = 'grow-lab-planner/1';
+const DAY = 86400000, SCHEMA = 'grow-lab-planner/1';
 const MAX_PHOTO_LENGTH = 80*1024;
 const PHASE = {germination:'Germination', blackout:'Blackout', lights:'Under Lights', harvested:'Harvested', ended:'Ended'};
 const ACTIVE = ['germination','blackout','lights'];
@@ -39,6 +39,9 @@ function dayKey(x) {
   const parts = Object.fromEntries(dateText.formatToParts(new Date(x)).map(p=>[p.type,p.value]));
   return `${parts.year}-${parts.month}-${parts.day}`;
 }
+// An evening round runs past midnight, so the small hours are planned with the evening before.
+const EVENING_STARTS = 17, NIGHT_ENDS = 5;
+const planDay = x => new Date(x).getHours()<NIGHT_ENDS ? dateAt(dayKey(x),-1) : dayKey(x);
 const clockKey = x => [new Date(x).getHours(),new Date(x).getMinutes()].map(n=>String(n).padStart(2,'0')).join(':');
 const localInput = x => `${dayKey(x)}T${clockKey(x)}`;
 function localInstant(value) {
@@ -64,10 +67,8 @@ const startOfWeek = x => dateAt(dayKey(x),-((new Date(dayKey(x)+'T12:00:00Z').ge
 const weekDay = (key, i) => dateAt(key,i);
 const shift = (anchor, days) => stamp(time(anchor)+days*DAY);
 const band = (anchor, days) => days?.map(d=>shift(anchor,d)) || null;
-function bandText(days) {
-  const whole=days.every(Number.isInteger);
-  const [low,high]=whole?days:days.map(d=>Math.round(d*240)/10);
-  const unit=whole?'day':'hour';
+function bandText(days, unit=days.every(Number.isInteger)?'day':'hour') {
+  const [low,high]=days.map(d=>Math.round(d*(unit==='day'?10:240))/10);
   return low===high ? `${low} ${unit}${low===1?'':'s'}` : `${low}–${high} ${unit}s`;
 }
 const normalizeCrop = id => Object.hasOwn(CropData.retiredCropIds,id) ? CropData.retiredCropIds[id].cropId : id;
@@ -216,16 +217,12 @@ function quantile(sorted, fraction) {
   const position=(sorted.length-1)*fraction, left=Math.floor(position);
   return sorted[left]+(sorted[Math.ceil(position)]-sorted[left])*(position-left);
 }
-// One or two trays cannot define a middle half, but they still describe this grower's setup better
-// than a generic guide. One tray centers the window on its time; two trays set the span between them.
-// Keep it wide enough to use: close timings would otherwise leave a sliver that is "past" within minutes.
-const MIN_LOGGED_WINDOW = 4/24;
-function loggedWindow(sorted) {
-  const [low,high]=[sorted[0],sorted.at(-1)];
-  if (high-low>=MIN_LOGGED_WINDOW) return [low,high];
-  const center=(low+high)/2;
-  return [Math.max(0,center-MIN_LOGGED_WINDOW/2),center+MIN_LOGGED_WINDOW/2];
-}
+// Logged trays describe this grower's setup better than a generic guide, from the first one on.
+// Growers aim to match last time, so a window runs at least two hours either side of it. Without
+// that, close timings leave a sliver that is "past" within minutes of matching the last tray.
+const LAST_TIME_MARGIN = 2/24;
+const aroundLast = ([low,high], last) =>
+  [Math.max(0,Math.min(low,last-LAST_TIME_MARGIN)),Math.max(high,last+LAST_TIME_MARGIN)];
 function timingEstimate(rows, stage, completedAt, guideDays) {
   const comparable=rows.filter(row=>row[stage]>0 && row[completedAt]);
   const durations=comparable.map(row=>row[stage]).sort((a,b)=>a-b);
@@ -235,15 +232,25 @@ function timingEstimate(rows, stage, completedAt, guideDays) {
   const latest=comparable.reduce((last,row)=>
     !last || time(row[completedAt])>time(last[completedAt])?row:last,null);
   const average=count?durations.reduce((total,days)=>total+days,0)/count:null;
+  const last=latest?.[stage] ?? null;
   // The crop guide stays on the result as a reference even when logged trays set the window.
-  const stats={count,observed,median,average,last:latest?.[stage] ?? null,learned,guide:guideDays ?? null};
+  const stats={count,observed,median,average,last,learned,guide:guideDays ?? null};
   if (!count) return {...stats,refined:false,days:guideDays};
-  if (!learned) return {...stats,refined:false,days:loggedWindow(durations)};
   const middleHalf=[quantile(durations,0.25),quantile(durations,0.75)];
   // Focus on the middle third after six trays if the middle half is tightly grouped.
   const refined=count>=6 && middleHalf[1]-middleHalf[0]<=median/4;
-  return {...stats,refined,
-    days:refined?[quantile(durations,1/3),quantile(durations,2/3)]:middleHalf};
+  // One or two trays set the span between them. Three can drop the extremes.
+  const typical=!learned?observed:refined?[quantile(durations,1/3),quantile(durations,2/3)]:middleHalf;
+  const days=aroundLast(typical,last);
+  return {...stats,refined,days,stretched:days[0]<typical[0] || days[1]>typical[1]};
+}
+// The growing method's harvest window, widened to take in every tray this grower has cut. It stays
+// open at least half a day past the longest one, so a tray does not turn late the minute it outlives it.
+const HARVEST_MARGIN = 0.5;
+function harvestRange(method, observed) {
+  if (!method || !observed) return method ?? null;
+  const [low,high]=method, [shortest,longest]=observed;
+  return [Math.min(low,shortest),Math.max(high,longest+HARVEST_MARGIN)];
 }
 function trayTimings(s, guidance, histories, cycleId) {
   const q=guidance?.crops?.find(row=>row.cropId===s.cropId);
@@ -552,6 +559,16 @@ function importBackup(doc, backup) {
   if (!trays.length && !sprouts.length) return doc;
   return nextDoc(doc,[...doc.cycles,...trays],[...sproutBatches(doc),...sprouts]);
 }
+const planDelta = (a,b) => (time(planDay(a))-time(planDay(b)))/DAY;
+function dueStatus([first,last], due, now) {
+  // An exact-day method is a first check, not a zero-length readiness window.
+  if (now>(first===last?last+DAY:last)) return 'past';
+  if (now>=due) return 'check';
+  const days=planDelta(due,now), hour=new Date(due).getHours();
+  if (days===0) return hour>=EVENING_STARTS||hour<NIGHT_ENDS?'tonight':'today';
+  if (now>=first) return 'open';
+  return days===1 && due-now<=1.5*DAY?'tomorrow':'early';
+}
 function projection(cycle, now, guidance, histories) {
   const history=effectiveHistory(cycle), started=history[0].occurredAt, entry=history.at(-1), current=entry.toPhase;
   const s=cycle.cropMethodSnapshot, dark=history.some(e=>e.toPhase==='blackout');
@@ -564,46 +581,50 @@ function projection(cycle, now, guidance, histories) {
   const approximateAfterBlackout=blackoutPath && !s.blackoutHarvest && !!directHarvest;
   const harvestMethod=blackoutPath ? (s.blackoutHarvest || (approximateAfterBlackout
     ? {days:directHarvest.days,source:directHarvest.source,label:directHarvest.label+' · usual time under lights'} : null)) : directHarvest;
-  const days=current==='lights'?harvestMethod?.days:timings[current]?.days || null;
+  const harvestDays=harvestRange(harvestMethod?.days,timings.lights.observed);
+  const days=current==='lights'?harvestDays:timings[current]?.days || null;
   const estimated=current==='lights'?!!harvestMethod?.sowDays || approximateAfterBlackout:!!timings[current];
   const window=band(entry.occurredAt,days), age=(now-time(entry.occurredAt))/DAY;
   const stageLabel=current==='lights'?'Harvest inspection':current==='blackout'?'Light check':'Cover check';
-  let status='none';
-  if (window) {
-    const [first,last]=window;
-    // An exact-day method is a first check, not a zero-length readiness window.
-    const end=time(first)===time(last) ? time(last)+DAY : time(last);
-    status=now>end?'past':now>=time(first)-CHECK_EARLY_MS?'check':dayDelta(first,now)===1 && time(first)-now<=1.5*DAY?'tomorrow':'early';
-  }
+  // When this tray will have spent as long in its stage as the last one did.
+  const last=timings[current]?.last ?? null, lastAt=last===null?null:shift(entry.occurredAt,last);
+  // Act on a stage move as its window opens. A harvest window stays open for days, so aim for last time.
+  const due=window && (current==='lights'&&lastAt || window[0]);
+  const status=window?dueStatus(window.map(time),time(due),now):'none';
   // Before lights, a harvest estimate is conditional on the projected next stage.
   const lightWindow=current==='lights'?[entry.occurredAt,entry.occurredAt]:current==='germination'
     ? window?.map((at,i)=>shift(at,timings.blackout.days[i])) : window;
   const harvest=ACTIVE.includes(current) && lightWindow && harvestMethod
-    ? [shift(lightWindow[0],harvestMethod.days[0]),shift(lightWindow[1],harvestMethod.days[1])] : null;
+    ? [shift(lightWindow[0],harvestDays[0]),shift(lightWindow[1],harvestDays[1])] : null;
   const savedCues=s.readinessCues[current];
   return {history,started,entry,current,age,day:dayDelta(now,started),phaseDay:dayDelta(now,entry.occurredAt),
-    dark,days,window,status,stageLabel,harvest,harvestMethod,estimated,
+    dark,days,window,due,lastAt,status,stageLabel,harvest,harvestMethod,harvestDays,estimated,
     height:current==='ended'?null:stageHeight(crop,current),
     stageHeights:['sow','germination','blackout','lights'].map(phase=>({phase,...stageHeight(crop,phase)})),
     timings,
     cues:savedCues?.length?savedCues:(current==='blackout'?manualBlackoutCues:(catalogCues[current]?.(crop) || []))};
 }
-function digest(doc, now, guidance, histories=timingHistory(doc)) {
-  const weight={past:0,check:1,tomorrow:2};
-  const priority=p=>p.current==='lights'&&p.status!=='past'?3:weight[p.status];
-  return active(doc).map(c=>({c,p:projection(c,now,guidance,histories)})).filter(({p})=>Object.hasOwn(weight,p.status))
-    .sort((a,b)=>priority(a.p)-priority(b.p));
+// One evening round usually covers several trays, so list everything due by then, grouped by what to do.
+const DUE = {past:'now',check:'now',today:'today',tonight:'tonight'};
+function outlook(doc, now, guidance, histories=timingHistory(doc)) {
+  const rows=active(doc).map(c=>({c,p:projection(c,now,guidance,histories)})).filter(({p})=>p.due)
+    .sort((a,b)=>Number(b.p.status==='past')-Number(a.p.status==='past') || time(a.p.due)-time(b.p.due));
+  const due=['now','today','tonight'].flatMap(when=>ACTIVE.map(stage=>({when,stage,
+    trays:rows.filter(({p})=>DUE[p.status]===when && p.current===stage)}))).filter(({trays})=>trays.length);
+  return {due,next:rows.filter(({p})=>!DUE[p.status])};
 }
 function agenda(doc, weekStart, now, guidance, histories=timingHistory(doc)) {
   const week=Array.from({length:7},(_,i)=>({key:weekDay(weekStart,i),rows:[]}));
   const days=new Map(week.map(day=>[day.key,day.rows]));
-  const add=row=>days.get(dayKey(row.at))?.push(row);
+  const add=row=>days.get(row.day ?? dayKey(row.at))?.push(row);
   for (const c of doc.cycles) {
     const p=projection(c,now,guidance,histories);
     for (const e of p.history) add({c,actual:true,at:e.occurredAt,label:eventLabel(e.toPhase)});
     if (p.window) {
-      const at=['past','check'].includes(p.status) ? stamp(now) : p.window[0];
-      add({c,actual:false,at,label:p.status==='past'?`${p.stageLabel} · past typical window`:p.stageLabel,window:p.window,estimated:p.estimated});
+      const at=time(p.due)>now ? p.due : stamp(now);
+      // Show overnight work on the evening before, as the outlook does, but never on a day already gone.
+      const day=[planDay(at),dayKey(now)].sort().at(-1);
+      add({c,actual:false,at,day,overnight:day!==dayKey(at),label:p.status==='past'?`${p.stageLabel} · past typical window`:p.stageLabel,window:p.window,estimated:p.estimated});
     }
     if (p.harvest && p.current!=='lights' && time(p.harvest[0])>now) {
       const estimated=!!p.harvestMethod.sowDays;
@@ -614,16 +635,34 @@ function agenda(doc, weekStart, now, guidance, histories=timingHistory(doc)) {
   for (const {rows} of week) rows.sort((a,b)=>Number(b.actual)-Number(a.actual)||time(a.at)-time(b.at));
   return week;
 }
+// Finished trays by crop, latest first, with the weights and notes worth having when it is sown again.
+function pastCrops(doc) {
+  const byCrop=new Map(), latest=(a,b)=>time(b.at)-time(a.at);
+  for (const c of doc.cycles) {
+    if (ACTIVE.includes(phase(c))) continue;
+    const cropId=normalizeCrop(c.cropId), history=effectiveHistory(c), end=history.at(-1);
+    const lights=history.find(e=>e.toPhase==='lights');
+    if (!byCrop.has(cropId)) byCrop.set(cropId,{cropId,cropName:findCrop(cropId)?.name ?? c.cropMethodSnapshot.cropName,trays:[],notes:[]});
+    const {trays,notes:written}=byCrop.get(cropId), note=c.harvest?.note ?? end.note ?? null;
+    trays.push({c,at:end.occurredAt,weightG:c.harvest?.weightG ?? null,note,
+      lightDays:lights?(time(end.occurredAt)-time(lights.occurredAt))/DAY:null});
+    if (note) written.push({at:end.occurredAt,note});
+    for (const e of notes(c)) written.push({at:e.occurredAt,note:e.note});
+  }
+  for (const crop of byCrop.values()) { crop.trays.sort(latest); crop.notes.sort(latest); }
+  return [...byCrop.values()].sort((a,b)=>latest(a.trays[0],b.trays[0]));
+}
+const pastCrop = (doc, cropId) => pastCrops(doc).find(crop=>crop.cropId===normalizeCrop(cropId)) ?? null;
 function eventLabel(p) {
   return {germination:'Germination started',blackout:'Blackout started',lights:'Moved to lights',harvested:'Harvested',ended:'Grow ended'}[p];
 }
 function daypart(now) {
   const h=new Date(now).getHours();
-  return h<12?'morning':h<17?'midday':'evening';
+  return h<12?'morning':h<EVENING_STARTS?'midday':'evening';
 }
 const M={DAY,SCHEMA,PHASE,ACTIVE,MAX_PHOTO_LENGTH,SPROUT_TYPES,empty,active,phase,parse,validate,createTray,previewTransition,confirmTransition,
   sproutBatches,saveSproutBatch,sproutProjection,
-  saveHarvest,correctEvent,addNote,saveWeightSetup,addWeightCheck,importBackup,projection,timingHistory,cropTimings,digest,agenda,notes,effectiveHistory,localInstant,localInput,timeOptions,zoneAt,
-  formatTime,dayKey,dayDelta,startOfWeek,weekDay,bandText,eventLabel,daypart};
+  saveHarvest,correctEvent,addNote,saveWeightSetup,addWeightCheck,importBackup,projection,timingHistory,cropTimings,outlook,agenda,pastCrops,pastCrop,notes,effectiveHistory,localInstant,localInput,timeOptions,zoneAt,
+  formatTime,dayKey,planDay,dayDelta,startOfWeek,weekDay,bandText,eventLabel,daypart};
 if (typeof module==='object') module.exports=M; else root.GrowPlannerModel=M;
 })(typeof window==='undefined'?globalThis:window);

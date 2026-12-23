@@ -224,3 +224,15 @@ The suggested window now follows the trays you logged from the first one, instea
 ## Grow Lab opens on the Grow Planner · December 16, 2026
 
 The Grow Lab now opens on the Grow Planner, where most visits start. The tool hub moved from `index.html` to `hub.html`. `index.html` only forwards to the planner, so existing bookmarks and home-screen icons open the planner, and Back does not return to the forwarding page. The button at the top right switches between the two: **All tools** on the planner opens the hub, and **Grow Planner** on the hub returns. The planner's row of tool links still goes straight to Seed & water and Coco coir. The logo and **All tools** links on every other page still open the hub, and old links to the hub's `#tools` and `#research` sections land there. The site validator checks that `index.html` opens the planner, and the browser suite opens the site root on desktop and at phone width.
+
+## Grow Planner evening list, timing windows and past notes · December 23, 2026
+
+**Today’s outlook** listed a blackout or lights check only from four hours before its window opened, so a morning look missed most of what was due that night. From the morning on, it now lists every tray due by the end of the evening, grouped by what to do, such as "Tonight · begin blackout on 3 trays". Each row gives the clock time that matches last time. An evening round often runs past midnight, so anything due before 5 AM counts as the evening before, here and in the calendar. Trays due later are under **Coming up**. A tray under lights is due when it reaches the age of the last harvest of that crop, or when the growing method's window opens if there is none.
+
+Once a crop had three logged trays, the middle half could shrink to less than an hour and leave out the most recent tray. Every window from logged trays now runs at least two hours either side of last time, so a tray that matches last time does not turn "past" minutes later. This replaces the four-hour minimum used for one and two trays. The middle half, the middle third at six trays, and the crop guide as a reference line are unchanged.
+
+Harvest timing used only the growing method. Its window now widens to cover past harvests of the same crop. It opens at the shortest if that is earlier than the method, and stays open at least half a day past the longest. The card names the method's own range when the window differs from it. The half-day margin is a judgment call from a small number of trays. The harvest bar counts in days, and the weight page gives the same dates as the tray.
+
+Choosing a crop under **Add one tray** shows past harvest weights, days under lights and notes for that crop. A growing tray shows the latest of those notes at the top and all of them under **Tray notes**. **History** is grouped by crop, with weights from oldest to newest. **Save tray** stays in view when the form is longer than the screen.
+
+All of this is read from existing records. Nothing about how trays are stored changed, and earlier backups open as before.

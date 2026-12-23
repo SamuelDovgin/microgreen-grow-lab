@@ -10,6 +10,7 @@ const fmt=(value,digits=1)=>Number(value).toLocaleString('en-US',{maximumFractio
 const g=value=>fmt(value)+' g';
 const span=([low,high])=>low===high?fmt(low):fmt(low)+'–'+fmt(high);
 const bandText=band=>span(band)+' g';
+const monthDay=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric'});
 const rootZoneCheck='Check the coir about 5–10 mm below the surface in a few spots. A dry-looking surface is common with bottom watering. If the coir feels moist at that depth and shoots are upright, wait until the next check.';
 const absorptionCheck='Bottom-water in small amounts. Check after 20–30 minutes and drain any water left in the bottom tray. If the bottom tray is empty, add more only if the root zone still feels dry.';
 const massField=(key,label,value='',{min=0,required=false,max=20000,step='0.1'}={})=>
@@ -364,14 +365,15 @@ function charts(cycle,checks) {
 }
 function harvests(doc,cycle,setup,instant) {
   const sample=W.harvests(doc.cycles,cycle,setup,M);
-  const p=M.projection(cycle,instant);
+  const p=M.projection(cycle,instant,undefined,M.timingHistory(doc));
+  const dates=p.harvest?.map(at=>monthDay.format(new Date(at)));
   const crop=window.CropData.crops.find(item=>item.id===cycle.cropId);
   const reference=crop?.calendar?.harvestReadiness?.heightIn;
   return `<section class="dialog-section">
     <h3>Harvest outcome</h3>
     ${cycle.harvest?.weightG!=null?`<p>This tray yielded <strong>${g(cycle.harvest.weightG)}</strong>.</p>`:''}
     ${cycle.harvest?.note?`<p class="note-text">${escape(cycle.harvest.note)}</p>`:''}
-    ${p.harvest?`<p class="pl-help">Estimated harvest check ${escape(M.formatTime(p.harvest[0],true))}${p.harvest[0]===p.harvest[1]?'':` – ${escape(M.formatTime(p.harvest[1],true))}`}.</p>`:''}
+    ${dates?`<p class="pl-help">Estimated harvest check ${[...new Set(dates)].join(' – ')}.</p>`:''}
     ${reference?`<p class="pl-help">Crop guide harvest height ${span(reference)} in.</p>`:''}
     ${crop?.calendar?.harvest?`<p class="pl-help">${escape(crop.calendar.harvest)}</p>`:''}
     ${sample?`<p>${sample.count===1?'Previous harvest':'Median harvest'} <strong>${g(sample.median)}</strong> · day ${fmt(sample.day)}.</p>
