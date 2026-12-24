@@ -42,6 +42,8 @@ function dayKey(x) {
 // An evening round runs past midnight, so the small hours are planned with the evening before.
 const EVENING_STARTS = 17, NIGHT_ENDS = 5;
 const planDay = x => new Date(x).getHours()<NIGHT_ENDS ? dateAt(dayKey(x),-1) : dayKey(x);
+const planDelta = (a,b) => (time(planDay(a))-time(planDay(b)))/DAY;
+const atNight = x => daypart(x)==='evening';
 const clockKey = x => [new Date(x).getHours(),new Date(x).getMinutes()].map(n=>String(n).padStart(2,'0')).join(':');
 const localInput = x => `${dayKey(x)}T${clockKey(x)}`;
 function localInstant(value) {
@@ -90,8 +92,8 @@ const blackoutCue = {
   'pea-basic':'Most shoots are upright and anchored. Move to light before they start to tangle.'
 };
 const manualBlackoutCues = [
-  'Use a loose dark cover without weight.',
-  'Check that shoots are rooted and upright. Move to lights before they start to lean or crowd the cover.'
+  'Check that shoots are rooted and upright. Move to lights before they start to lean or crowd the cover.',
+  'Use a loose dark cover without weight.'
 ];
 const germCue = {
   broccoli:'Rooted, pale shoots cover most of the tray. Look for shoots lifting the contact tray.',
@@ -559,13 +561,12 @@ function importBackup(doc, backup) {
   if (!trays.length && !sprouts.length) return doc;
   return nextDoc(doc,[...doc.cycles,...trays],[...sproutBatches(doc),...sprouts]);
 }
-const planDelta = (a,b) => (time(planDay(a))-time(planDay(b)))/DAY;
-function dueStatus([first,last], due, now) {
+function dueStatus([first,last], due, now, byHour) {
   // An exact-day method is a first check, not a zero-length readiness window.
   if (now>(first===last?last+DAY:last)) return 'past';
   if (now>=due) return 'check';
-  const days=planDelta(due,now), hour=new Date(due).getHours();
-  if (days===0) return hour>=EVENING_STARTS||hour<NIGHT_ENDS?'tonight':'today';
+  const days=planDelta(due,now);
+  if (days===0) return byHour && atNight(due)?'tonight':'today';
   if (now>=first) return 'open';
   return days===1 && due-now<=1.5*DAY?'tomorrow':'early';
 }
@@ -588,9 +589,9 @@ function projection(cycle, now, guidance, histories) {
   const stageLabel=current==='lights'?'Harvest inspection':current==='blackout'?'Light check':'Cover check';
   // When this tray will have spent as long in its stage as the last one did.
   const last=timings[current]?.last ?? null, lastAt=last===null?null:shift(entry.occurredAt,last);
-  // Act on a stage move as its window opens. A harvest window stays open for days, so aim for last time.
-  const due=window && (current==='lights'&&lastAt || window[0]);
-  const status=window?dueStatus(window.map(time),time(due),now):'none';
+  // Growers aim to match last time, so a tray is due then. Its window says how far either side still fits.
+  const due=window && (lastAt || window[0]);
+  const status=window?dueStatus(window.map(time),time(due),now,current!=='lights'):'none';
   // Before lights, a harvest estimate is conditional on the projected next stage.
   const lightWindow=current==='lights'?[entry.occurredAt,entry.occurredAt]:current==='germination'
     ? window?.map((at,i)=>shift(at,timings.blackout.days[i])) : window;
@@ -604,14 +605,35 @@ function projection(cycle, now, guidance, histories) {
     timings,
     cues:savedCues?.length?savedCues:(current==='blackout'?manualBlackoutCues:(catalogCues[current]?.(crop) || []))};
 }
-// One evening round usually covers several trays, so list everything due by then, grouped by what to do.
-const DUE = {past:'now',check:'now',today:'today',tonight:'tonight'};
+// Trays due within two hours of each other share one time, the quarter hour in the middle. Further apart they have none.
+const ROUND = 2*HOUR, QUARTER = HOUR/4;
+function roundTime(trays) {
+  const timed=trays.filter(({beforeBed})=>!beforeBed);
+  if (!timed.length) return null;
+  const [first,last]=[timed[0],timed.at(-1)].map(({p})=>time(p.due));
+  return last-first<=ROUND ? stamp(Math.round((first+last)/2/QUARTER)*QUARTER) : null;
+}
+// Growers do trays in rounds, so group them by when they are due and what to do, soonest first. A move is judged in
+// hours and a harvest in days, so once a harvest's day comes any time will do and it waits behind the moves.
+const DUE = {past:'now',check:'now',today:'today',tonight:'tonight'}, BED_TIME = 1;
 function outlook(doc, now, guidance, histories=timingHistory(doc)) {
+  const groups=new Map();
   const rows=active(doc).map(c=>({c,p:projection(c,now,guidance,histories)})).filter(({p})=>p.due)
-    .sort((a,b)=>Number(b.p.status==='past')-Number(a.p.status==='past') || time(a.p.due)-time(b.p.due));
-  const due=['now','today','tonight'].flatMap(when=>ACTIVE.map(stage=>({when,stage,
-    trays:rows.filter(({p})=>DUE[p.status]===when && p.current===stage)}))).filter(({trays})=>trays.length);
-  return {due,next:rows.filter(({p})=>!DUE[p.status])};
+    .sort((a,b)=>time(a.p.due)-time(b.p.due));
+  for (const {c,p} of rows) {
+    const stage=p.current, harvest=stage==='lights', hour=new Date(p.due).getHours(), today=DUE[p.status];
+    // Nobody moves a tray at 3 AM. One that matches last time in the small hours is done before bed.
+    const beforeBed=!harvest && !!p.lastAt && now<time(p.due) && hour>=BED_TIME && hour<NIGHT_ENDS;
+    // Once a round starts, trays due later that day join it when their window is open or bedtime is the only chance left.
+    const joins=today && groups.has('now '+stage) && (now>=time(p.window[0]) || beforeBed && atNight(now));
+    const when=!today ? planDay(p.due) : harvest ? 'anytime' : joins ? 'now' : today, key=when+' '+stage;
+    if (!groups.has(key)) groups.set(key,{when,stage,trays:[]});
+    groups.get(key).trays.push({c,p,beforeBed});
+  }
+  const all=[...groups.values()].map(group=>({...group,at:roundTime(group.trays)}));
+  const pick=(...whens)=>all.filter(({when})=>whens.includes(when));
+  const due=[...pick('now','today','tonight'),...pick('anytime')];
+  return {due,next:all.filter(group=>!due.includes(group))};
 }
 function agenda(doc, weekStart, now, guidance, histories=timingHistory(doc)) {
   const week=Array.from({length:7},(_,i)=>({key:weekDay(weekStart,i),rows:[]}));
@@ -658,11 +680,11 @@ function eventLabel(p) {
 }
 function daypart(now) {
   const h=new Date(now).getHours();
-  return h<12?'morning':h<EVENING_STARTS?'midday':'evening';
+  return h<NIGHT_ENDS || h>=EVENING_STARTS?'evening':h<12?'morning':'afternoon';
 }
 const M={DAY,SCHEMA,PHASE,ACTIVE,MAX_PHOTO_LENGTH,SPROUT_TYPES,empty,active,phase,parse,validate,createTray,previewTransition,confirmTransition,
   sproutBatches,saveSproutBatch,sproutProjection,
   saveHarvest,correctEvent,addNote,saveWeightSetup,addWeightCheck,importBackup,projection,timingHistory,cropTimings,outlook,agenda,pastCrops,pastCrop,notes,effectiveHistory,localInstant,localInput,timeOptions,zoneAt,
-  formatTime,dayKey,planDay,dayDelta,startOfWeek,weekDay,bandText,eventLabel,daypart};
+  formatTime,dayKey,planDay,planDelta,atNight,dayDelta,startOfWeek,weekDay,bandText,eventLabel,daypart};
 if (typeof module==='object') module.exports=M; else root.GrowPlannerModel=M;
 })(typeof window==='undefined'?globalThis:window);

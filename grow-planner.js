@@ -23,9 +23,10 @@ const diaryClock=new Intl.DateTimeFormat('en-US',{timeStyle:'short',timeZone:'UT
 const agendaDate=new Intl.DateTimeFormat('en-US',{weekday:'short',month:'short',day:'numeric'});
 const hour=new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit'});
 const markClock=new Intl.DateTimeFormat('en-US',{weekday:'short',hour:'numeric',minute:'2-digit'});
+const weekday=new Intl.DateTimeFormat('en-US',{weekday:'long'});
 const dateOnly=key=>new Date(key+'T12:00');
 const dragMedia=window.matchMedia('(hover: hover) and (pointer: fine)');
-const labels={past:'Past typical window',check:'Inspect now',today:'Inspect today',tonight:'Inspect tonight',open:'Harvest window open',
+const labels={past:'Past typical window',check:'Inspect now',today:'Inspect today',tonight:'Inspect tonight',open:'Window open',
   tomorrow:'Possibly tomorrow',early:'Growing',none:'Timing unavailable'};
 const laneCopy={
   germination:{icon:'◉',sub:'Covered establishment',empty:'New trays start here.',hint:'Add a tray to record germination.'},
@@ -39,7 +40,8 @@ const find=id=>store.current().cycles.find(c=>c.id===id);
 const findSprout=id=>M.sproutBatches(store.current()).find(batch=>batch.id===id);
 const guideText='No reliable standard window stored. Use the crop guide and what you observe.';
 const getCardName=c=>c.name===c.cropMethodSnapshot.cropName?'':c.cropMethodSnapshot.cropName;
-const flag=p=>p.current==='lights'&&['early','none'].includes(p.status)?'Growing under lights':
+const flag=p=>p.current==='lights'&&p.status==='open'?'Harvest window open':
+  p.current==='lights'&&['early','none'].includes(p.status)?'Growing under lights':
   p.current==='blackout'&&p.status==='none'?'Inspect shoots':labels[p.status];
 const timestamp=(at,compact=false)=>`<time datetime="${esc(at)}">${esc(M.formatTime(at,compact))}</time>`;
 const harvestWeight=c=>c.harvest?.weightG!=null?`${c.harvest.weightG} g`:'';
@@ -241,28 +243,67 @@ function renderSprouts(rows) {
     </li>`;
   }).join('')}</ul>`:'<p class="sprout-empty">No sprout batches yet.</p>');
 }
-const outlookWhen={now:'Now',today:'Today',tonight:'Tonight'};
-const outlookTask={germination:n=>`begin blackout on ${trayCount(n)}`,blackout:n=>`move ${trayCount(n)} to lights`,lights:n=>`check ${trayCount(n)} for harvest`};
-const nextTask={germination:'begin blackout',blackout:'move to lights',lights:'harvest check'};
-// When a tray matches the last one, or the guide's window for a crop with no history yet.
-function dueText(p, instant, brief=false) {
-  const clock=at=>`<time datetime="${esc(at)}">${esc(M.planDay(at)===M.planDay(instant)?hour.format(new Date(at)):weekClock(new Date(at),instant))}</time>`;
-  const [opens,closes]=p.window, late=p.status==='past'?labels.past+' · ':'';
-  if (!p.lastAt) {
-    const guide=guideName(p).toLowerCase();
-    return late?late+guide:`${instant<Date.parse(opens)?'from '+clock(opens):opens===closes?'since '+clock(opens):'until '+clock(closes)} · ${guide}`;
-  }
-  const last=Date.parse(p.lastAt), due=Date.parse(p.due);
-  if (instant>=last) return `${late}${spanText(p.current,(instant-last)/M.DAY)} past last time`;
-  return `${!brief && instant<due && due<last?`from ${clock(p.due)} · `:''}${clock(p.lastAt)} matches last time`;
+const outlookTask={germination:what=>`Begin blackout on ${what}`,blackout:what=>`Move ${what} to lights`,lights:what=>`Check ${what} for harvest`};
+const clockWords={'12 AM':'midnight','12 PM':'noon'};
+const timeTag=(at,text)=>`<time datetime="${esc(at)}">${esc(text)}</time>`;
+// "8 PM" reads faster than "8:00 PM".
+function clockText(at, format=hour) {
+  const text=format.format(new Date(at)).replace(/\s/g,' ').replace(':00','');
+  return clockWords[text] ?? text;
 }
-function outlookRow({c,p}, instant, task='') {
-  // With no last time to match, say what ready looks like.
-  const cue=!task && !p.lastAt && p.cues[0];
-  return `<li><button type="button" data-action="open" ${trayAttrs(c,'digest')}>
-    <span class="outlook-name"><strong>${esc(c.name)}</strong>${task?` · ${task}`:''}</span>
-    <span class="outlook-when">${dueText(p,instant,!!task)}</span>${cue?`<span class="outlook-cue">${esc(cue)}</span>`:''}
-  </button></li>`;
+const clockTag=at=>timeTag(at,clockText(at));
+// A round belongs to the evening it starts on, so its small hours keep that evening's name.
+const planDate=at=>dateOnly(M.planDay(at));
+const dayText=(at,instant)=>(Math.abs(M.planDelta(at,instant))<7?weekday:agendaDate).format(planDate(at));
+// The moment, then the one time to aim for.
+function outlookWhen({when,stage,trays,at}, instant) {
+  const {due}=trays[0].p, away=M.planDelta(due,instant), night=M.atNight(due);
+  if (when==='anytime') return ['Any time today'];
+  if (when==='now') return ['Now',`since ${away===0?clockTag(due):away<-1?dayText(due,instant):night?'last night':'yesterday'}`];
+  const moment={today:'Later today',tonight:'Tonight'}[when], day=away===1?'Tomorrow':dayText(due,instant);
+  if (stage==='lights') return [day];
+  const timed=trays.find(row=>!row.beforeBed);
+  return [moment ?? day+(night&&away<7?' night':''),
+    !timed?'before bed':at?`around ${clockTag(at)}`:`from ${clockTag(timed.p.due)}`];
+}
+const sameDay=trays=>new Set(trays.map(({p})=>M.planDay(p.due))).size===1;
+// Each tray's own time, when the heading does not already say it.
+function outlookTimes({stage,trays}, instant) {
+  const oneDay=sameDay(trays);
+  const texts=trays.map(({p:{due},beforeBed})=>{
+    const today=M.planDelta(due,instant)===0;
+    if (stage==='lights') return today?'today':dayText(due,instant);
+    return beforeBed?'before bed':clockText(due,oneDay||today?hour:markClock);
+  });
+  return new Set(texts).size>1?texts.map((text,i)=>timeTag(trays[i].p.due,text)):[];
+}
+// With no last time to match, say whose timing it is and what ready looks like.
+const guideTip=({p})=>p.lastAt?'':`${guideName(p)} timing${p.cues[0]?'. '+p.cues[0]:''}`;
+// One line on where the timing comes from.
+function outlookNote({when,trays}, instant) {
+  const [{p,beforeBed}]=trays, solo=trays.length===1, away=M.planDelta(p.due,instant), tips=new Set(trays.map(guideTip));
+  if (trays.some(row=>row.p.status==='past')) return `Already done? Open ${solo?'the tray':'each tray'} to log it.`;
+  if (!tips.has('')) return tips.size===1?[...tips][0]:'No past trays of these to match yet';
+  if (solo && beforeBed) return `Last time works out to ${clockText(p.due)}`;
+  if (trays.some(row=>row.beforeBed)) return 'Close to last time';
+  if (when==='anytime' && away<0 && sameDay(trays)) return `Matched last time ${away===-1?'yesterday':'on '+dayText(p.due,instant)}`;
+  return 'Matches last time';
+}
+function outlookGroup(group, instant, isDue) {
+  const {when,stage,trays}=group, [moment,clock]=outlookWhen(group,instant), solo=trays.length===1;
+  // Keep the number of a second tray, as in "Broccoli 2", on the line with its name.
+  const what=solo?esc(trays[0].c.name).replace(/ (\d+)$/,'&nbsp;$1'):trayCount(trays.length);
+  const heading=`<span><span class="outlook-when"><strong>${moment}</strong>${clock?` ${clock}`:''}</span>
+    <span class="outlook-task">${outlookTask[stage](what)}</span></span>`, level=isDue?'h3':'h4';
+  const open=c=>`<button type="button" data-action="open" ${trayAttrs(c,'digest')}>`, times=isDue?outlookTimes(group,instant):[];
+  // A tip the whole round shares is in the note. Otherwise it goes with its trays, in full on the first of them.
+  const tips=trays.map(guideTip), mixed=isDue && new Set(tips).size>1;
+  const tip=i=>mixed && tips[i]?`<small>${esc(tips.indexOf(tips[i])===i?tips[i]:tips[i].split('.')[0])}</small>`:'';
+  return `<div class="outlook-group" data-when="${when}">
+    <${level}>${solo?open(trays[0].c)+heading+'</button>':heading}</${level}>
+    ${solo?'':`<ul>${trays.map(({c},i)=>`<li>${open(c)}<span class="outlook-name">${esc(c.name)}${tip(i)}</span>${times[i] ?? ''}</button></li>`).join('')}</ul>`}
+    ${isDue?`<p class="outlook-note">${esc(outlookNote(group,instant))}</p>`:''}
+  </div>`;
 }
 function render() {
   if (dragId) return;
@@ -270,18 +311,18 @@ function render() {
   const {due,next}=M.outlook(doc,instant,guidance,histories), count=M.active(doc).length;
   const sprouts=sproutRows(doc,instant), activeSprouts=sprouts.filter(({batch})=>!batch.finishedOn);
   el('daypart').textContent='Good '+M.daypart(instant);
-  el('outlook-date').dateTime=M.dayKey(instant);
-  el('outlook-date').textContent=dateLong.format(instant);
-  setHTML(el('digest'),`${due.map(({when,stage,trays})=>`<div class="outlook-group"><h3>${outlookWhen[when]} · ${outlookTask[stage](trays.length)}</h3>
-    <ul>${trays.map(row=>outlookRow(row,instant)).join('')}</ul></div>`).join('')}
-  ${due.length || !count && activeSprouts.length?'':`<p>${count?'No trays due today.':'No active trays or sprout batches to check yet.'}</p>`}
+  // After midnight it is still the same evening round.
+  el('outlook-date').dateTime=M.planDay(instant);
+  el('outlook-date').textContent=dateLong.format(planDate(instant));
+  const groups=(rows,isDue)=>rows.map(group=>outlookGroup(group,instant,isDue)).join('');
+  setHTML(el('digest'),`${due.length?`<div class="outlook-due">${groups(due,true)}</div>`:
+    count?'<p class="outlook-clear">No trays due today</p>':activeSprouts.length?'':'<p>No active trays or sprout batches to check yet.</p>'}
   ${activeSprouts.length?`<ul class="digest-items">${activeSprouts.map(({batch,p,name})=>`<li><button type="button" data-action="sprout-open"
     data-sprout="${esc(batch.id)}" data-focus-key="${esc('digest-sprout-'+batch.id)}">
     <strong>${name} sprouts · ${p.status}</strong>
     <span>${sproutAge(p)} since first soak · Est. harvest ${sproutWindow(p)}</span><span>${p.cue} ${p.next}</span>
   </button></li>`).join('')}</ul>`:''}
-  ${next.length?`<div class="outlook-group outlook-next"><h3>Coming up</h3>
-    <ul>${next.map(row=>outlookRow(row,instant,nextTask[row.p.current])).join('')}</ul></div>`:''}`);
+  ${next.length?`<div class="outlook-next"><h3>Coming up</h3>${groups(next,false)}</div>`:''}`);
   el('active-count').textContent=`${count} active ${count===1?'tray':'trays'}`;
   for (const key of ['board','calendar','history']) {
     el(key).hidden=key!==view;

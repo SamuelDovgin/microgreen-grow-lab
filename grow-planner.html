@@ -8,17 +8,17 @@
 <title>Grow Planner · Grow Lab</title>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="grow-planner.css?v=20261223-evening-outlook">
+<link rel="stylesheet" href="grow-planner.css?v=20261224-quick-look">
 <script defer src="crop-data.js?v=20261205-red-garnet"></script>
 <script defer src="crop-model.js?v=20261221-sunflower-peroxide"></script>
 <script defer src="seed-rates.js?v=20261122-dated-sowing"></script>
 <script defer src="coir-model.js?v=20261122-dated-sowing"></script>
 <script defer src="tray-weight-model.js?v=20261125-watering-trials"></script>
-<script defer src="grow-planner-model.js?v=20261223-evening-outlook"></script>
+<script defer src="grow-planner-model.js?v=20261224-quick-look"></script>
 <script defer src="grow-planner-store.js?v=20261205-bean-sprouts"></script>
 <script defer src="tray-weight.js?v=20261223-evening-outlook"></script>
 <script defer src="grow-stage-guides.js?v=20261208-visual-guides"></script>
-<script defer src="grow-planner.js?v=20261223-evening-outlook"></script>
+<script defer src="grow-planner.js?v=20261224-quick-look"></script>
 </head>
 <body class="planner">
 <a class="skip" href="#main">Skip to planner</a>
@@ -34,19 +34,16 @@
     <div>
       <p class="planner-kicker"><span aria-hidden="true"></span>Your growing workspace</p>
       <h1 id="planner-title">Grow Planner</h1>
-    <p class="planner-lead">Record germination, blackout and the move to grow lights. Timing estimates use your crop history as it builds. <a href="#sprout-diary">Bean sprout diary ↓</a></p>
+    <p class="planner-lead"><span class="planner-about">Record germination, blackout and the move to grow lights. Timing estimates use your crop history as it builds.</span> <a href="#sprout-diary">Bean sprout diary ↓</a></p>
     </div>
-    <button class="pl-button pl-primary" id="add-tray" data-action="add"><span aria-hidden="true">＋</span> Add one tray</button>
+    <button class="pl-button" id="add-tray" data-action="add"><span aria-hidden="true">＋</span> Add one tray</button>
   </section>
   <p id="storage-warning" class="pl-alert" role="alert" hidden></p>
   <p id="planner-error" class="pl-alert" role="alert" hidden></p>
   <div id="live-status" class="pl-sr" role="status" aria-live="polite"></div>
   <section class="outlook" aria-labelledby="outlook-heading">
-    <div class="outlook-head">
-      <div class="outlook-icon" aria-hidden="true">☀</div>
-      <div><p class="planner-kicker" id="daypart">Today</p><h2 id="outlook-heading">Today’s outlook</h2></div>
-      <time id="outlook-date"></time>
-    </div>
+    <h2 id="outlook-heading" class="pl-sr">Today’s outlook</h2>
+    <p class="outlook-head"><span id="daypart">Today</span><time id="outlook-date"></time></p>
     <div id="digest" class="digest"></div>
   </section>
   <section class="planner-workspace" aria-labelledby="workspace-heading">

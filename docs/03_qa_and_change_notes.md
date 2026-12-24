@@ -236,3 +236,15 @@ Harvest timing used only the growing method. Its window now widens to cover past
 Choosing a crop under **Add one tray** shows past harvest weights, days under lights and notes for that crop. A growing tray shows the latest of those notes at the top and all of them under **Tray notes**. **History** is grouped by crop, with weights from oldest to newest. **Save tray** stays in view when the form is longer than the screen.
 
 All of this is read from existing records. Nothing about how trays are stored changed, and earlier backups open as before.
+
+## Grow Planner quick look · December 24, 2026
+
+Yesterday's list gave each tray two times, such as "from 5:45 PM · 7:45 PM matches last time", in small text with nothing standing out. **Today’s outlook** now opens with one large sentence that says when, then what: "Tonight around 8 PM, move 3 trays to lights". It sits on a dark panel near the top of the page. Each tray below it has one time, the one that matches last time. The suggested window is still in the tray's details.
+
+The first words are **Now**, **Later today**, **Tonight** or **Any time today**. Trays with the same move whose times are within two hours of each other share one time, the quarter hour in the middle. When they are further apart, the sentence gives the first. A single tray is named in the sentence, which opens it. A crop with no past trays uses the opening of its guide window and says what to look for. Later work is under **Coming up**, by day.
+
+A tray is now due at the time that matches last time, not when its window opens. The board flags and the calendar follow the same time. Once one tray in an evening is due, others with the same move join it under **Now** when their own windows are open. A move that matches last time between 1 and 5 AM reads "before bed". A harvest is judged in days, so it reads **Any time today** and comes after the moves. A tray past its window reads "Already done? Open the tray to log it."
+
+Over 15 logged moves with an earlier tray to compare, last time was off by 5.8 hours at the median. The window's opening was off by 5.2 and the average of past trays by 6.3, so none of them forecasts the hour well. Last time is shown because matching it is the goal. The two-hour grouping and the 1 AM bedtime are judgment calls.
+
+On a phone the page title, the diary link and **Add one tray** share one row, so the outlook starts near the top of the first screen. How trays are stored did not change, and earlier backups open as before.
