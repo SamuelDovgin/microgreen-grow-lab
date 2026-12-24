@@ -38,12 +38,13 @@ let change=null, returnTo=null, busy=false;
 const esc=x=>String(x??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
 const find=id=>store.current().cycles.find(c=>c.id===id);
 const findSprout=id=>M.sproutBatches(store.current()).find(batch=>batch.id===id);
+const nextMove={germination:'Begin blackout',blackout:'Move to lights',lights:'Check for harvest'};
 const guideText='No reliable standard window stored. Use the crop guide and what you observe.';
 const getCardName=c=>c.name===c.cropMethodSnapshot.cropName?'':c.cropMethodSnapshot.cropName;
 const flag=p=>p.current==='lights'&&p.status==='open'?'Harvest window open':
   p.current==='lights'&&['early','none'].includes(p.status)?'Growing under lights':
   p.current==='blackout'&&p.status==='none'?'Inspect shoots':labels[p.status];
-const timestamp=(at,compact=false)=>`<time datetime="${esc(at)}">${esc(M.formatTime(at,compact))}</time>`;
+const timestamp=at=>`<time datetime="${esc(at)}">${esc(M.formatTime(at))}</time>`;
 const harvestWeight=c=>c.harvest?.weightG!=null?`${c.harvest.weightG} g`:'';
 const harvestPhoto=(src,alt)=>`<img class="harvest-photo" src="${esc(src)}" alt="${esc(alt)}">`;
 const trayCount=n=>`${n} ${n===1?'tray':'trays'}`;
@@ -130,7 +131,9 @@ function plantArt(phase,big) {
 function card(c,instant,doc,position,histories) {
   const p=M.projection(c,instant,guidance,histories);
   const stage=p.current==='germination'?M.PHASE[p.current]:p.current==='blackout'?'Blackout':'Lights';
-  const sub=p.days?`${p.estimated?'Approx. '+p.stageLabel.toLowerCase():p.stageLabel} · ${stageSpan(p)}`:
+  // One time, in the outlook's words. The full window and the exact start are in the tray's details.
+  const nextId='board-next-'+position;
+  const next=p.due?`<strong>${outlookWhen({when:p.when,stage:p.current,trays:[{p}],at:p.due},instant,', ').join('')}</strong> ${nextMove[p.current]}`:
     {lights:'Harvest timing unavailable',blackout:'Manual blackout'}[p.current] || 'See crop guide';
   let weight='';
   if (showWaterWeight) {
@@ -139,15 +142,15 @@ function card(c,instant,doc,position,histories) {
     weight=button(W.boardGoal(doc,c,p.current,instant,descriptionId),'weight',attrs,'tray-weight-button');
   }
   return `<article class="tray-card${weight?' has-weight':''}" data-drag-tray="${esc(c.id)}" draggable="${dragMedia.matches}">
-    <button class="tray-surface tray-open" type="button" data-action="open" ${trayAttrs(c,'board')} aria-label="${esc(c.name+', '+stage+', Day '+p.day+', '+flag(p)+'. Open tray')}">
+    <button class="tray-surface tray-open" type="button" data-action="open" ${trayAttrs(c,'board')} aria-label="${esc(c.name+', '+stage+', Day '+p.day+', '+flag(p)+'. Open tray')}" aria-describedby="${nextId}">
       <span class="tray-flag" data-status="${p.status}">${flag(p)}</span>
       ${plantArt(p.current,['pea-basic','sunflower','mung'].includes(c.cropId))}
       <span class="tray-copy">
         <strong class="tray-name">${esc(c.name)}</strong>
+        <span class="tray-next" id="${nextId}">${next}</span>
         ${getCardName(c)?`<span class="tray-meta">${esc(getCardName(c))}</span>`:''}
-        <span class="tray-stage">${stage} · Day ${p.day}${p.current!=='germination'?' · Stage day '+p.phaseDay:''}</span>
-        <span class="tray-meta">${esc(sub)}</span>
-        <span class="tray-meta">Started ${timestamp(p.started,true)}</span>
+        <span class="tray-meta">${stage} · Day&nbsp;${p.day}${p.current!=='germination'?`&nbsp;· Stage&nbsp;day&nbsp;${p.phaseDay}`:''}</span>
+        <span class="tray-meta">Started ${timeTag(p.started,dateShort.format(new Date(p.started)))}</span>
         <span class="tray-handle"><span class="desktop-hint" aria-hidden="true">⠿ Drag or </span>Open tray →</span>
       </span>
     </button>
@@ -255,22 +258,22 @@ const clockTag=at=>timeTag(at,clockText(at));
 // A round belongs to the evening it starts on, so its small hours keep that evening's name.
 const planDate=at=>dateOnly(M.planDay(at));
 const dayText=(at,instant)=>(Math.abs(M.planDelta(at,instant))<7?weekday:agendaDate).format(planDate(at));
-// The moment, then the one time to aim for.
-function outlookWhen({when,stage,trays,at}, instant) {
+// The moment, then the one time to aim for: "Tonight around 8 PM" for a round, "Tonight, 8 PM" on a tray's own card.
+function outlookWhen({when,stage,trays,at}, instant, about=' around ') {
   const {due}=trays[0].p, away=M.planDelta(due,instant), night=M.atNight(due);
-  if (when==='anytime') return ['Any time today'];
-  if (when==='now') return ['Now',`since ${away===0?clockTag(due):away<-1?dayText(due,instant):night?'last night':'yesterday'}`];
+  if (when==='anytime') return ['Any time today',''];
+  if (when==='now') return ['Now',` since ${away===0?clockTag(due):away<-1?dayText(due,instant):night?'last&nbsp;night':'yesterday'}`];
   const moment={today:'Later today',tonight:'Tonight'}[when], day=away===1?'Tomorrow':dayText(due,instant);
-  if (stage==='lights') return [day];
-  const timed=trays.find(row=>!row.beforeBed);
+  if (stage==='lights') return [day,''];
+  const timed=trays.find(row=>!row.p.beforeBed);
   return [moment ?? day+(night&&away<7?' night':''),
-    !timed?'before bed':at?`around ${clockTag(at)}`:`from ${clockTag(timed.p.due)}`];
+    !timed?' before&nbsp;bed':at?about+clockTag(at):` from ${clockTag(timed.p.due)}`];
 }
 const sameDay=trays=>new Set(trays.map(({p})=>M.planDay(p.due))).size===1;
 // Each tray's own time, when the heading does not already say it.
 function outlookTimes({stage,trays}, instant) {
   const oneDay=sameDay(trays);
-  const texts=trays.map(({p:{due},beforeBed})=>{
+  const texts=trays.map(({p:{due,beforeBed}})=>{
     const today=M.planDelta(due,instant)===0;
     if (stage==='lights') return today?'today':dayText(due,instant);
     return beforeBed?'before bed':clockText(due,oneDay||today?hour:markClock);
@@ -281,11 +284,11 @@ function outlookTimes({stage,trays}, instant) {
 const guideTip=({p})=>p.lastAt?'':`${guideName(p)} timing${p.cues[0]?'. '+p.cues[0]:''}`;
 // One line on where the timing comes from.
 function outlookNote({when,trays}, instant) {
-  const [{p,beforeBed}]=trays, solo=trays.length===1, away=M.planDelta(p.due,instant), tips=new Set(trays.map(guideTip));
+  const [{p}]=trays, solo=trays.length===1, away=M.planDelta(p.due,instant), tips=new Set(trays.map(guideTip));
   if (trays.some(row=>row.p.status==='past')) return `Already done? Open ${solo?'the tray':'each tray'} to log it.`;
   if (!tips.has('')) return tips.size===1?[...tips][0]:'No past trays of these to match yet';
-  if (solo && beforeBed) return `Last time works out to ${clockText(p.due)}`;
-  if (trays.some(row=>row.beforeBed)) return 'Close to last time';
+  if (solo && p.beforeBed) return `Last time works out to ${clockText(p.due)}`;
+  if (trays.some(row=>row.p.beforeBed)) return 'Close to last time';
   if (when==='anytime' && away<0 && sameDay(trays)) return `Matched last time ${away===-1?'yesterday':'on '+dayText(p.due,instant)}`;
   return 'Matches last time';
 }
@@ -293,7 +296,7 @@ function outlookGroup(group, instant, isDue) {
   const {when,stage,trays}=group, [moment,clock]=outlookWhen(group,instant), solo=trays.length===1;
   // Keep the number of a second tray, as in "Broccoli 2", on the line with its name.
   const what=solo?esc(trays[0].c.name).replace(/ (\d+)$/,'&nbsp;$1'):trayCount(trays.length);
-  const heading=`<span><span class="outlook-when"><strong>${moment}</strong>${clock?` ${clock}`:''}</span>
+  const heading=`<span><span class="outlook-when"><strong>${moment}</strong>${clock}</span>
     <span class="outlook-task">${outlookTask[stage](what)}</span></span>`, level=isDue?'h3':'h4';
   const open=c=>`<button type="button" data-action="open" ${trayAttrs(c,'digest')}>`, times=isDue?outlookTimes(group,instant):[];
   // A tip the whole round shares is in the note. Otherwise it goes with its trays, in full on the first of them.

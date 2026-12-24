@@ -248,3 +248,11 @@ A tray is now due at the time that matches last time, not when its window opens.
 Over 15 logged moves with an earlier tray to compare, last time was off by 5.8 hours at the median. The window's opening was off by 5.2 and the average of past trays by 6.3, so none of them forecasts the hour well. Last time is shown because matching it is the goal. The two-hour grouping and the 1 AM bedtime are judgment calls.
 
 On a phone the page title, the diary link and **Add one tray** share one row, so the outlook starts near the top of the first screen. How trays are stored did not change, and earlier backups open as before.
+
+## Tray cards show one time · December 24, 2026
+
+Each tray card on the board now gives one time in the outlook's words, right under the tray's name: "Tonight, 7:45 PM", then "Move to lights". It replaces a range counted from the start of the stage, such as "Approx. light check · 22.3–26.3 hours". A harvest gives its day, or **Any time today** once that day comes.
+
+The stage and day counts are still on the card, in smaller type. The start line gives only the date, so a card never shows two clock times. The full window and the exact start time are in the tray's details, as before. Screen readers read the time after the card's name.
+
+A single tray's time is no longer rounded to the quarter hour in **Today’s outlook**, so it always agrees with the tray's card. The calendar and the bean sprout diary are unchanged.

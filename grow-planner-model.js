@@ -561,6 +561,7 @@ function importBackup(doc, backup) {
   if (!trays.length && !sprouts.length) return doc;
   return nextDoc(doc,[...doc.cycles,...trays],[...sproutBatches(doc),...sprouts]);
 }
+const DUE = {past:'now',check:'now',today:'today',tonight:'tonight'}, BED_TIME = 1;
 function dueStatus([first,last], due, now, byHour) {
   // An exact-day method is a first check, not a zero-length readiness window.
   if (now>(first===last?last+DAY:last)) return 'past';
@@ -592,6 +593,10 @@ function projection(cycle, now, guidance, histories) {
   // Growers aim to match last time, so a tray is due then. Its window says how far either side still fits.
   const due=window && (lastAt || window[0]);
   const status=window?dueStatus(window.map(time),time(due),now,current!=='lights'):'none';
+  // A harvest is judged in days, so once its day comes any time will do.
+  const when=due && (!DUE[status]?planDay(due):current==='lights'?'anytime':DUE[status]);
+  // Nobody moves a tray at 3 AM. One that matches last time in the small hours is done before bed.
+  const hour=new Date(due).getHours(), beforeBed=current!=='lights' && !!due && !!lastAt && now<time(due) && hour>=BED_TIME && hour<NIGHT_ENDS;
   // Before lights, a harvest estimate is conditional on the projected next stage.
   const lightWindow=current==='lights'?[entry.occurredAt,entry.occurredAt]:current==='germination'
     ? window?.map((at,i)=>shift(at,timings.blackout.days[i])) : window;
@@ -599,7 +604,7 @@ function projection(cycle, now, guidance, histories) {
     ? [shift(lightWindow[0],harvestDays[0]),shift(lightWindow[1],harvestDays[1])] : null;
   const savedCues=s.readinessCues[current];
   return {history,started,entry,current,age,day:dayDelta(now,started),phaseDay:dayDelta(now,entry.occurredAt),
-    dark,days,window,due,lastAt,status,stageLabel,harvest,harvestMethod,harvestDays,estimated,
+    dark,days,window,due,lastAt,when,beforeBed,status,stageLabel,harvest,harvestMethod,harvestDays,estimated,
     height:current==='ended'?null:stageHeight(crop,current),
     stageHeights:['sow','germination','blackout','lights'].map(phase=>({phase,...stageHeight(crop,phase)})),
     timings,
@@ -607,30 +612,24 @@ function projection(cycle, now, guidance, histories) {
 }
 // Trays due within two hours of each other share one time, the quarter hour in the middle. Further apart they have none.
 const ROUND = 2*HOUR, QUARTER = HOUR/4;
-function roundTime(trays) {
-  const timed=trays.filter(({beforeBed})=>!beforeBed);
-  if (!timed.length) return null;
-  const [first,last]=[timed[0],timed.at(-1)].map(({p})=>time(p.due));
-  return last-first<=ROUND ? stamp(Math.round((first+last)/2/QUARTER)*QUARTER) : null;
+function sharedTime(trays) {
+  const dues=trays.filter(({p})=>!p.beforeBed).map(({p})=>time(p.due)), first=dues[0], last=dues.at(-1);
+  if (!dues.length || last-first>ROUND) return null;
+  return stamp(first===last ? first : Math.round((first+last)/2/QUARTER)*QUARTER);
 }
-// Growers do trays in rounds, so group them by when they are due and what to do, soonest first. A move is judged in
-// hours and a harvest in days, so once a harvest's day comes any time will do and it waits behind the moves.
-const DUE = {past:'now',check:'now',today:'today',tonight:'tonight'}, BED_TIME = 1;
+// Growers do trays in rounds, so group them by when they are due and what to do, soonest first. Harvests wait behind the moves.
 function outlook(doc, now, guidance, histories=timingHistory(doc)) {
   const groups=new Map();
   const rows=active(doc).map(c=>({c,p:projection(c,now,guidance,histories)})).filter(({p})=>p.due)
     .sort((a,b)=>time(a.p.due)-time(b.p.due));
   for (const {c,p} of rows) {
-    const stage=p.current, harvest=stage==='lights', hour=new Date(p.due).getHours(), today=DUE[p.status];
-    // Nobody moves a tray at 3 AM. One that matches last time in the small hours is done before bed.
-    const beforeBed=!harvest && !!p.lastAt && now<time(p.due) && hour>=BED_TIME && hour<NIGHT_ENDS;
     // Once a round starts, trays due later that day join it when their window is open or bedtime is the only chance left.
-    const joins=today && groups.has('now '+stage) && (now>=time(p.window[0]) || beforeBed && atNight(now));
-    const when=!today ? planDay(p.due) : harvest ? 'anytime' : joins ? 'now' : today, key=when+' '+stage;
-    if (!groups.has(key)) groups.set(key,{when,stage,trays:[]});
-    groups.get(key).trays.push({c,p,beforeBed});
+    const joins=['today','tonight'].includes(p.when) && groups.has('now '+p.current) && (now>=time(p.window[0]) || p.beforeBed && atNight(now));
+    const when=joins?'now':p.when, key=when+' '+p.current;
+    if (!groups.has(key)) groups.set(key,{when,stage:p.current,trays:[]});
+    groups.get(key).trays.push({c,p});
   }
-  const all=[...groups.values()].map(group=>({...group,at:roundTime(group.trays)}));
+  const all=[...groups.values()].map(group=>({...group,at:sharedTime(group.trays)}));
   const pick=(...whens)=>all.filter(({when})=>whens.includes(when));
   const due=[...pick('now','today','tonight'),...pick('anytime')];
   return {due,next:all.filter(group=>!due.includes(group))};

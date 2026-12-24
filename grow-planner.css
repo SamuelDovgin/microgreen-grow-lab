@@ -127,6 +127,10 @@
 .tray-fig { width:100%; display:block; height:auto; max-height:72px; border-bottom:1px solid #e8e9df; }
 .tray-copy { display:grid; width:100%; gap:4px; padding:8px; overflow-wrap:anywhere; }
 .tray-name { font-family:Georgia,serif; font-size:19px; line-height:1.1; }
+/* The one time to act on, right under the tray's name. */
+.tray-next { font-size:12px; line-height:1.35; }
+.tray-next strong { display:block; color:var(--pl-green); font-size:14px; font-weight:750; line-height:1.25; }
+.tray-next time { white-space:nowrap; }
 .tray-meta { color:var(--pl-muted); font-size:11px; line-height:1.35; }
 .tray-stage { font-size:12px; font-weight:750; line-height:1.35; }
 .tray-handle { color:var(--pl-muted); font-size:10px; line-height:1.3; }
