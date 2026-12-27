@@ -55,11 +55,11 @@
     "docs/research_resource_log_2026-11-07.txt": "75e6296f31a954cf03e0f1624f3b1a79a35f6b432322c6603aa8bad148af7e17",
     "docs/research_resource_log_2026-11-09.txt": "59b0f5ff83d25e0de49a3a9ed4448d3d4de53503836015336acdc8a93c6a76eb",
     "docs/research_resource_log_2026-11-15.txt": "95519ce8966203f7558551768b4009d38c4820870b2322a8f3365f9e3f737be7",
-    "docs/sanitation_16_tray_cleaning_and_sanitizing.md": "1d14c14582962062387dbb2672bb42a3966f7783b1405b5cbc22445f8a879546",
+    "docs/sanitation_16_tray_cleaning_and_sanitizing.md": "7ce2dea65a304210b836bb259aa0282c2664a7f7d94b9415d897c5b62693a4ae",
     "docs/sanitation_17_seed_sanitation_research_and_timing.md": "2099af23a365709a12f84eb98a1d9760272c945f14d5fa8c05eb93a0cde82453",
     "docs/sanitation_18_hocl_log_reduction_and_grower_consensus.md": "1d5edf8ff9dbc14ed971d4f8252442893eeef858c2bc989b89a752c2891a277d",
     "docs/sanitation_19_tissue_culture_seed_disinfection_and_microgreen_protocols.md": "7c922aa1982cc4cd30c8359fb4a2091e9b2867169b53fd05a9acdc3b1028fba7",
-    "docs/sanitation_research_resource_log_2026-11-09.txt": "41e33e9a54872b86407e80e9d36f798c1452e7bc8db4602bc02cfb626083012f",
+    "docs/sanitation_research_resource_log_2026-11-09.txt": "c4c68ef61d2a13b13825f86fe455c00d7ee35d82c42f0e33a9fa60e12fcdd96b",
     "docs/sanitation_research_resource_log_2026-11-10.txt": "a64d1edbdb935d827cf57c43fdbcca950d07c6debe8c7fe7c84e541875026096",
     "docs/user_supplied_coir_notes_2026-11-01.txt": "9139de132a9411912232a2b6e6a81baa2e2bdc4cbe6f0e350aff82e2aad08ae9",
     "docs/user_supplied_lighting_notes.txt": "3534da47155ab1c12c5bb4c10aa34ba8ec87bb7e3f284b38aa8c428032e854bc",
@@ -122,9 +122,9 @@
     "references/spray-studies-metadata.json": "7f9419d5fe0b9460ac407d8ba825bd01b46d80f58c1bb2e035e0019db084e82a",
     "references/tissue-culture-capture-manifest.json": "4d74ca7b58c4465fb5bbc467b4db8e4e01d2a4918322c51884bfaa2afd750624",
     "research-log.html": "ba1e8bdabf4a099f6deb0f491e1bb6af7b7c59b05c2d73938230194343aa857d",
-    "sanitation-source-log.html": "30a553fb912f641c41d020133dae7c5e4187d10343e5571dde66f9eb76631d86",
+    "sanitation-source-log.html": "ef843133ea629b2b2665f271c81664b8e48c33bbbe21d1fa23062c9264db586e",
     "sanitation.css": "6d95a28f94021954ed8371c2fe818a0854905833ed3a505e76185410260cf701",
-    "sanitation.html": "2af0cdd1844c833bd88ed0e1efef3debe2eb9bace704892c7058b0912c6494fd",
+    "sanitation.html": "43bfa028c54a50e9fce9d3d9181aac2e2b6325edc81217b7a33face0040de669",
     "seed-rate-notes.html": "304abd842e1db61a155757f79e437e05e49f60e566391183a6274327ace07d2f",
     "seed-rate-source-log.html": "000e579bfe591e5fce5b3145d3c84581075b29b3a3901a51365ef81241822d86",
     "seed-rates.js": "553a3f2a30f2776bd088467e385f981b4bda9a5b281de37232eaaf41372ae710",
@@ -160,5 +160,5 @@
     "tray-weight.js": "e4dca5dd0b547c7235ded1722c9971c084731483575071e08cf7d7242d6bd37c"
   },
   "publisher": "grow-lab",
-  "source_commit": "4c06528fecfcab84793f87cc5b4984be9e2933eb"
+  "source_commit": "326a0959c196246d73ee38f5857d5ffadd1bd64d"
 }

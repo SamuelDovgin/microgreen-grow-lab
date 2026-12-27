@@ -1,6 +1,6 @@
 # Clean and sanitize your trays
 
-*Updated December 26, 2026 · reusable empty trays between crops.*
+*Updated December 27, 2026 · reusable empty trays between crops.*
 
 **Yes: clean and sanitize after every finished tray/crop cycle, before planting again.** Include the perforated grow tray, solid watering tray, blackout/weighting tray and reusable covers. This is a between-crops reset, not a reason to spray sanitizer onto a growing crop. On The Grow recommends sanitation between grows; Virginia Cooperative Extension likewise recommends cleaning growing containers between rotations. [T04,T06]
 
@@ -86,12 +86,12 @@ The photographed 121 fl oz Tandil Concentrated Disinfecting Bleach is **EPA Reg.
 
 ### Why the spray bottle has two mixes
 
-The card at the top of this page fills a 946 mL sprayer with Tandil. That is one US quart, so each amount is a quarter of a per-gallon row in the label’s dilution table. [EPA label 9009-19, dilution table](https://www3.epa.gov/pesticides/chem_search/ppls/009009-00019-20251003.pdf#page=5)
+The card at the top of this page is for a 946 mL sprayer. That is one US quart, so each Tandil amount is a quarter of a per-gallon row in the label’s dilution table. The card pours in 890 mL of water instead of a full quart, which leaves about 50 mL empty so the bottle doesn’t overflow. With the same spoon of Tandil, both mixes come out about 6% stronger than those rows. [EPA label 9009-19, dilution table](https://www3.epa.gov/pesticides/chem_search/ppls/009009-00019-20251003.pdf#page=5)
 
-- **Leave on, 200 ppm:** 2 tsp per gallon becomes **½ tsp (2.5 mL)**. The label has you spray this strength on precleaned hard, nonporous surfaces that don’t touch food, let the excess drain, and leave the area for at least 2 hours. Its rinse and immersion methods use the same strength for at least 5 minutes and say to skip the water rinse. If you rinse anyway, do it once the 2 hours are up, with clean drinking water. [Sanitizing directions](https://www3.epa.gov/pesticides/chem_search/ppls/009009-00019-20251003.pdf#page=10)
-- **Rinse off, 1,000 ppm:** ¼ cup per gallon becomes **1 Tbsp (15 mL)**. This is the hard-surface mix above and the label’s general disinfecting strength: 5 minutes wet, rinse well, air-dry. The surfaces it lists include dishes, plastic cutting boards and flower pots. Use it for bean sprout trays and covers that touch what you eat, and after a moldy or failed crop. [Surface list](https://www3.epa.gov/pesticides/chem_search/ppls/009009-00019-20251003.pdf#page=12)
+- **Leave on, 200 ppm:** 2 tsp per gallon becomes **½ tsp (2.5 mL)**. The label’s own 200 ppm recipes range up to 20% stronger than that row, so the smaller fill stays within them. The label has you spray this strength on precleaned hard, nonporous surfaces that don’t touch food, let the excess drain, and leave the area for at least 2 hours. Its rinse and immersion methods use the same strength for at least 5 minutes and say to skip the water rinse. If you rinse anyway, do it once the 2 hours are up, with clean drinking water. [Sanitizing directions](https://www3.epa.gov/pesticides/chem_search/ppls/009009-00019-20251003.pdf#page=10)
+- **Rinse off, 1,000 ppm:** ¼ cup per gallon becomes **1 Tbsp (15 mL)**. To match the label exactly in 890 mL of water, measure 14 mL. This is the hard-surface mix above and the label’s general disinfecting strength: 5 minutes wet, rinse well, air-dry. The surfaces it lists include dishes, plastic cutting boards and flower pots. Use it for bean sprout trays and covers that touch what you eat, and after a moldy or failed crop. [Surface list](https://www3.epa.gov/pesticides/chem_search/ppls/009009-00019-20251003.pdf#page=12)
 
-**Why the [tray calculator](site/dist/seed-sanitation.html?dilution=bleach#hocl-dilution) shows a different 200 ppm amount:** its default is Vertex, a 6.0% bleach, at about 3 mL for this bottle. Tandil is 7.5%, so ½ tsp already works out to about 200 ppm, assuming the bleach weighs about 1.1 g per mL. Tandil’s own spray directions give 4 fl oz per 10 gallons for the same strength, which is also about 3 mL here, so either amount follows the label.
+**Why the [tray calculator](site/dist/seed-sanitation.html?dilution=bleach#hocl-dilution) shows a different 200 ppm amount:** its default is Vertex, a 6.0% bleach, at about 2.8 mL for 890 mL of water. Tandil is 7.5%, so ½ tsp already works out to a little over 200 ppm, assuming the bleach weighs about 1.1 g per mL. Tandil’s own spray directions give 4 fl oz per 10 gallons for the same strength, which is also about 2.8 mL here, so either amount follows the label.
 
 ### Greenhouse rinse-off method
 
