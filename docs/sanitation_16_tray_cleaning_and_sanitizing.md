@@ -1,10 +1,10 @@
 # Clean and sanitize your trays
 
-*Updated November 12, 2026 · reusable empty trays between crops.*
+*Updated December 26, 2026 · reusable empty trays between crops.*
 
 **Yes: clean and sanitize after every finished tray/crop cycle, before planting again.** Include the perforated grow tray, solid watering tray, blackout/weighting tray and reusable covers. This is a between-crops reset, not a reason to spray sanitizer onto a growing crop. On The Grow recommends sanitation between grows; Virginia Cooperative Extension likewise recommends cleaning growing containers between rotations. [T04,T06]
 
-Start with the workflow below, then choose one method. **Bleach is an option. Whether you rinse afterward depends on the exact product and the labeled use.** Use the food-contact sanitizing directions for routine empty-tray sanitation, and check that the product and tray manufacturer allow the application. [T01,T02,T03]
+Start with the workflow below, then choose one method. **Bleach is an option. Whether you rinse afterward depends on the exact product and the labeled use.** Use food-contact directions for anything that touches what you eat, such as bean sprout trays, covers and harvest tools, and check that the product and tray manufacturer allow the application. [T01,T02,T03]
 
 [Tandil rinse-off directions](#tandil-hard-surface-rinse-off) · [Dollar Tree & label checklist](#can-i-buy-dollar-tree-or-store-brand-bleach) · [Clorox shopping example](#exact-bleach-to-buy) · [Bleach steps](#bleach-step-by-step) · [Compare methods](#choose-your-method) · [Rinse decision](#do-i-rinse-afterward) · [Source notebook](source_docs/sanitation/research_resource_log_2026-11-09.txt)
 
@@ -83,6 +83,15 @@ The photographed 121 fl oz Tandil Concentrated Disinfecting Bleach is **EPA Reg.
 1. For a compatible empty hard, nonporous tray, scrub out old media and roots, then rinse away the detergent.
 2. Measure **500 mL water** first, then add **7.81 mL Tandil bleach**. This makes about 508 mL. This preserves the label’s volume ratio of 1 part bleach to 64 parts water. The EPA dilution table lists this recipe at a nominal **1,000 ppm available chlorine**.
 3. Apply as directed on the jug and keep the whole surface wet for at least **5 minutes**. Rinse well with clean water, including the corners and drain holes, then air-dry before adding soil or coir.
+
+### Why the spray bottle has two mixes
+
+The card at the top of this page fills a 946 mL sprayer with Tandil. That is one US quart, so each amount is a quarter of a per-gallon row in the label’s dilution table. [EPA label 9009-19, dilution table](https://www3.epa.gov/pesticides/chem_search/ppls/009009-00019-20251003.pdf#page=5)
+
+- **Leave on, 200 ppm:** 2 tsp per gallon becomes **½ tsp (2.5 mL)**. The label has you spray this strength on precleaned hard, nonporous surfaces that don’t touch food, let the excess drain, and leave the area for at least 2 hours. Its rinse and immersion methods use the same strength for at least 5 minutes and say to skip the water rinse. If you rinse anyway, do it once the 2 hours are up, with clean drinking water. [Sanitizing directions](https://www3.epa.gov/pesticides/chem_search/ppls/009009-00019-20251003.pdf#page=10)
+- **Rinse off, 1,000 ppm:** ¼ cup per gallon becomes **1 Tbsp (15 mL)**. This is the hard-surface mix above and the label’s general disinfecting strength: 5 minutes wet, rinse well, air-dry. The surfaces it lists include dishes, plastic cutting boards and flower pots. Use it for bean sprout trays and covers that touch what you eat, and after a moldy or failed crop. [Surface list](https://www3.epa.gov/pesticides/chem_search/ppls/009009-00019-20251003.pdf#page=12)
+
+**Why the [tray calculator](site/dist/seed-sanitation.html?dilution=bleach#hocl-dilution) shows a different 200 ppm amount:** its default is Vertex, a 6.0% bleach, at about 3 mL for this bottle. Tandil is 7.5%, so ½ tsp already works out to about 200 ppm, assuming the bleach weighs about 1.1 g per mL. Tandil’s own spray directions give 4 fl oz per 10 gallons for the same strength, which is also about 3 mL here, so either amount follows the label.
 
 ### Greenhouse rinse-off method
 

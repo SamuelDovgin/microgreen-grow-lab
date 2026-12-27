@@ -2,3 +2,129 @@
 
 .sanitation-hub-card{border-color:#a5b89b;background:#edf2e6}.sanitation-hub-card ol{padding-left:19px;margin:0 0 18px;font-size:13px}.sanitation-hub-card li{padding-bottom:5px}
 .sanitation table.shopping-reference{min-width:0;width:100%;table-layout:fixed}.sanitation table.shopping-reference th:first-child{width:38%}.sanitation table.shopping-reference th,.sanitation table.shopping-reference td{overflow-wrap:anywhere}
+
+/* Spray bottle amounts at the top of the Tray care page. */
+.bottle-mix {
+  margin: 0 0 28px;
+  padding: 16px;
+  border: 1px solid #b8c6af;
+  border-radius: 14px;
+  background: var(--white);
+}
+
+.bottle-mix h2 {
+  margin: 0;
+  font-size: 25px;
+}
+
+.bottle-mix h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.bottle-mix p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.bottle-mix-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 8px;
+}
+
+.bottle-mix-heading span {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.bottle-mix-name {
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.45;
+}
+
+/* Subgrid keeps the matching lines of the two mixes level with each other. */
+.bottle-mix-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 10px;
+  margin: 12px 0;
+}
+
+.bottle-mix-options article {
+  display: grid;
+  grid-row: span 5;
+  grid-template-rows: subgrid;
+  min-width: 0;
+  padding: 11px 12px 4px;
+  border: 1px solid #b8c6af;
+  border-radius: 10px;
+  background: #f3f6ec;
+}
+
+.bottle-mix-options .bottle-mix-leave-on {
+  border-color: var(--green);
+  background: var(--green);
+  color: var(--white);
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.bottle-mix-leave-on .bottle-mix-name {
+  color: var(--lime);
+}
+
+.bottle-mix-leave-on h3 {
+  color: var(--white);
+}
+
+.bottle-mix-options p {
+  padding: 7px 0;
+  border-top: 1px solid #b8c6af80;
+}
+
+.bottle-mix-leave-on p {
+  border-color: #ffffff2b;
+}
+
+/* On a phone, break between the two phrases and never inside "air-dry". */
+.bottle-mix-options p span {
+  display: inline-block;
+}
+
+.bottle-mix-options .bottle-mix-amount {
+  padding: 4px 0 10px;
+  border: 0;
+}
+
+.bottle-mix-amount strong {
+  display: block;
+  font-size: 33px;
+  font-weight: 750;
+  line-height: 1.2;
+  letter-spacing: -.03em;
+  white-space: nowrap;
+}
+
+.bottle-mix ol {
+  margin: 0 0 10px;
+  padding-left: 20px;
+}
+
+.bottle-mix ol li {
+  padding: 3px 0 3px 2px;
+  line-height: 1.5;
+}
+
+.bottle-mix .bottle-mix-note {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.bottle-mix-note + .bottle-mix-note {
+  margin-top: 8px;
+}
